@@ -1,12 +1,12 @@
 import { AuthorizationStatus } from '../../consts';
-import { favoriteOffer, offer } from '../../test-utils/fixtures';
+import { FAVORITE_OFFER, OFFER } from '../../test-utils/fixtures';
 import { requireAuthorization } from '../action';
 import { changeFavoriteAction, fetchFavoritesAction } from '../api-actions';
 import { favoritesReducer } from './reducer';
 
 describe('Редьюсер избранного', () => {
   const initialState = { offers: [], status: 'idle' as const, requestId: null, pendingIds: [], revision: 0 };
-  const loadedState = { ...initialState, offers: [favoriteOffer], status: 'loaded' as const, revision: 2 };
+  const loadedState = { ...initialState, offers: [FAVORITE_OFFER], status: 'loaded' as const, revision: 2 };
   const request = { ...loadedState, status: 'loading' as const, requestId: 'current' };
 
   it('Возвращает начальное состояние, если состояние не передано', () => {
@@ -18,8 +18,8 @@ describe('Редьюсер избранного', () => {
   });
 
   it.each([AuthorizationStatus.NoAuth, AuthorizationStatus.Unknown])('Очищает все данные сессии при статусе %s', (status) => {
-    expect(favoritesReducer({ ...loadedState, pendingIds: [offer.id] }, requireAuthorization(status))).toEqual(initialState);
-    expect(loadedState.offers).toEqual([favoriteOffer]);
+    expect(favoritesReducer({ ...loadedState, pendingIds: [OFFER.id] }, requireAuthorization(status))).toEqual(initialState);
+    expect(loadedState.offers).toEqual([FAVORITE_OFFER]);
   });
 
   it('Сохраняет избранное для авторизованного пользователя', () => {
@@ -50,27 +50,27 @@ describe('Редьюсер избранного', () => {
   });
 
   it('Устанавливает признак ожидания изменения избранного', () => {
-    const action = changeFavoriteAction.pending('change', { offerId: offer.id, isFavorite: true });
-    expect(favoritesReducer(initialState, action).pendingIds).toEqual([offer.id]);
+    const action = changeFavoriteAction.pending('change', { offerId: OFFER.id, isFavorite: true });
+    expect(favoritesReducer(initialState, action).pendingIds).toEqual([OFFER.id]);
   });
 
   it('Добавляет предложение в избранное, снимает признак ожидания и увеличивает версию списка', () => {
-    const state = { ...initialState, pendingIds: [offer.id, 'other'] };
-    const action = changeFavoriteAction.fulfilled(favoriteOffer, 'change', { offerId: offer.id, isFavorite: true });
-    expect(favoritesReducer(state, action)).toEqual({ ...state, offers: [favoriteOffer], pendingIds: ['other'], revision: 1 });
+    const state = { ...initialState, pendingIds: [OFFER.id, 'other'] };
+    const action = changeFavoriteAction.fulfilled(FAVORITE_OFFER, 'change', { offerId: OFFER.id, isFavorite: true });
+    expect(favoritesReducer(state, action)).toEqual({ ...state, offers: [FAVORITE_OFFER], pendingIds: ['other'], revision: 1 });
     expect(state.offers).toEqual([]);
   });
 
   it('Обновляет существующее избранное предложение без добавления дубликата', () => {
-    const updatedOffer = { ...favoriteOffer, price: 200 };
-    const action = changeFavoriteAction.fulfilled(updatedOffer, 'change', { offerId: offer.id, isFavorite: true });
+    const updatedOffer = { ...FAVORITE_OFFER, price: 200 };
+    const action = changeFavoriteAction.fulfilled(updatedOffer, 'change', { offerId: OFFER.id, isFavorite: true });
     expect(favoritesReducer(loadedState, action).offers).toEqual([updatedOffer]);
   });
 
   it('Удаляет из избранного только указанное предложение', () => {
-    const otherFavorite = { ...favoriteOffer, id: 'other' };
-    const state = { ...loadedState, offers: [favoriteOffer, otherFavorite], pendingIds: [offer.id] };
-    const action = changeFavoriteAction.fulfilled(offer, 'change', { offerId: offer.id, isFavorite: false });
+    const otherFavorite = { ...FAVORITE_OFFER, id: 'other' };
+    const state = { ...loadedState, offers: [FAVORITE_OFFER, otherFavorite], pendingIds: [OFFER.id] };
+    const action = changeFavoriteAction.fulfilled(OFFER, 'change', { offerId: OFFER.id, isFavorite: false });
     const result = favoritesReducer(state, action);
     expect(result.offers).toEqual([otherFavorite]);
     expect(result.pendingIds).toEqual([]);
@@ -78,8 +78,8 @@ describe('Редьюсер избранного', () => {
   });
 
   it('Снимает признак ожидания после ошибки и сохраняет избранное и версию списка', () => {
-    const state = { ...loadedState, pendingIds: [offer.id, 'other'] };
-    const action = changeFavoriteAction.rejected(new Error('Failed'), 'change', { offerId: offer.id, isFavorite: false });
+    const state = { ...loadedState, pendingIds: [OFFER.id, 'other'] };
+    const action = changeFavoriteAction.rejected(new Error('Failed'), 'change', { offerId: OFFER.id, isFavorite: false });
     expect(favoritesReducer(state, action)).toEqual({ ...state, pendingIds: ['other'] });
   });
 });

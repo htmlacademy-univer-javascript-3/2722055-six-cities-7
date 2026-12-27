@@ -11,14 +11,14 @@ type OfferState = {
   data: OfferPageData | null;
 };
 
-const initialState: OfferState = {
+const INITIAL_STATE: OfferState = {
   id: null,
   requestId: null,
   status: 'idle',
   data: null,
 };
 
-export const offerReducer = createReducer(initialState, (builder) => {
+export const offerReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(requireAuthorization, (state, action) => {
       if (action.payload !== AuthorizationStatus.Auth && state.data) {
@@ -42,9 +42,9 @@ export const offerReducer = createReducer(initialState, (builder) => {
         if (state.data.offer.id === action.payload.id) {
           state.data.offer.isFavorite = action.payload.isFavorite;
         }
-        const nearby = state.data.nearbyOffers.find((offer) => offer.id === action.payload.id);
-        if (nearby) {
-          nearby.isFavorite = action.payload.isFavorite;
+        const nearbyOffer = state.data.nearbyOffers.find((offer) => offer.id === action.payload.id);
+        if (nearbyOffer) {
+          nearbyOffer.isFavorite = action.payload.isFavorite;
         }
       }
     })

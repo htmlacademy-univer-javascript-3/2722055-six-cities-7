@@ -2,15 +2,15 @@ import { memo } from 'react';
 import type { Review } from '../../../../types';
 import ReviewItem from '../review-item';
 
-function ReviewList({ list }: { list: Review[] }) {
-  const reviews = [...list].sort((first, second) => Date.parse(second.date) - Date.parse(first.date)).slice(0, 10);
+function ReviewList({ reviews }: { reviews: Review[] }) {
+  const recentReviews = [...reviews].sort((firstReview, secondReview) => Date.parse(secondReview.date) - Date.parse(firstReview.date)).slice(0, 10);
   return (
     <>
       <h2 className="reviews__title">
-        Reviews &middot; <span className="reviews__amount">{list.length}</span>
+        Reviews &middot; <span className="reviews__amount">{reviews.length}</span>
       </h2>
       <ul className="reviews__list">
-        {reviews.map((item) => (
+        {recentReviews.map((item) => (
           <ReviewItem {...item} key={item.id} />
         ))}
       </ul>

@@ -86,15 +86,13 @@ export type RatingType = {
 
 export type City = {
   title: CityName;
-  lat: number;
-  lng: number;
+  latitude: number;
+  longitude: number;
   zoom: number;
 };
 
 export type Point = {
   title: string;
-  lat: number;
-  lng: number;
+  latitude: number;
+  longitude: number;
 };
-
-export type Points = Point[];

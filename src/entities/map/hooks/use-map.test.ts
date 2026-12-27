@@ -16,8 +16,8 @@ describe('Хук карты', () => {
     const ref = { current: document.createElement('div') };
     const { result, unmount } = renderHook(() => useMap(ref, CITIES[0]));
     expect(result.current).toBeInstanceOf(LeafletMap);
-    expect(result.current?.getCenter().lat).toBeCloseTo(CITIES[0].lat);
-    expect(result.current?.getCenter().lng).toBeCloseTo(CITIES[0].lng);
+    expect(result.current?.getCenter().lat).toBeCloseTo(CITIES[0].latitude);
+    expect(result.current?.getCenter().lng).toBeCloseTo(CITIES[0].longitude);
     expect(result.current?.getZoom()).toBe(CITIES[0].zoom);
     expect(addLayer).toHaveBeenCalledWith(expect.any(TileLayer));
     unmount();

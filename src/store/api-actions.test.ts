@@ -1,6 +1,6 @@
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import { nearbyOffer, offer, offerDetails, offerPageData, review } from '../test-utils/fixtures';
+import { NEARBY_OFFER, OFFER, OFFER_DETAILS, OFFER_PAGE_DATA, REVIEW } from '../test-utils/fixtures';
 import { loadOffers } from './action';
 import { fetchOfferAction, fetchOffersAction } from './api-actions';
 
@@ -12,7 +12,7 @@ describe('Асинхронные операции без хранилища то
   afterAll(() => adapter.restore());
 
   describe('Загрузка списка предложений', () => {
-    it.each([{ offers: [offer, nearbyOffer] }, { offers: [] }])('Передаёт полный список с сервера и завершает загрузку', async ({ offers }) => {
+    it.each([{ offers: [OFFER, NEARBY_OFFER] }, { offers: [] }])('Передаёт полный список с сервера и завершает загрузку', async ({ offers }) => {
       adapter.onGet('/offers').reply(200, offers);
       const dispatch = vi.fn();
       const result = await fetchOffersAction()(dispatch, () => undefined, api);
@@ -40,41 +40,41 @@ describe('Асинхронные операции без хранилища то
   });
 
   describe('Загрузка страницы предложения', () => {
-    const paths = [`/offers/${offer.id}`, `/offers/${offer.id}/nearby`, `/comments/${offer.id}`];
+    const paths = [`/offers/${OFFER.id}`, `/offers/${OFFER.id}/nearby`, `/comments/${OFFER.id}`];
 
     beforeEach(() => {
-      adapter.onGet(paths[0]).reply(200, offerDetails);
-      adapter.onGet(paths[1]).reply(200, [nearbyOffer]);
-      adapter.onGet(paths[2]).reply(200, [review]);
+      adapter.onGet(paths[0]).reply(200, OFFER_DETAILS);
+      adapter.onGet(paths[1]).reply(200, [NEARBY_OFFER]);
+      adapter.onGet(paths[2]).reply(200, [REVIEW]);
     });
 
     it('Запрашивает выбранное предложение, соседние предложения и комментарии', async () => {
       const dispatch = vi.fn();
-      const result = await fetchOfferAction(offer.id)(dispatch, () => undefined, api);
+      const result = await fetchOfferAction(OFFER.id)(dispatch, () => undefined, api);
       expect(adapter.history.get.map((request) => request.url).sort()).toEqual([...paths].sort());
-      expect(result.payload).toEqual(offerPageData);
+      expect(result.payload).toEqual(OFFER_PAGE_DATA);
       expect(fetchOfferAction.fulfilled.match(result)).toBe(true);
       expect(dispatch).toHaveBeenNthCalledWith(1, expect.objectContaining({ type: fetchOfferAction.pending.type }));
-      expect(dispatch).toHaveBeenNthCalledWith(2, expect.objectContaining({ type: fetchOfferAction.fulfilled.type, payload: offerPageData }));
+      expect(dispatch).toHaveBeenNthCalledWith(2, expect.objectContaining({ type: fetchOfferAction.fulfilled.type, payload: OFFER_PAGE_DATA }));
     });
 
     it.each([0, 1, 2])('Возвращает состояние отсутствия предложения, если ресурс %i не найден', async (index) => {
       adapter.onGet(paths[index]).reply(404);
-      const result = await fetchOfferAction(offer.id)(vi.fn(), () => undefined, api);
+      const result = await fetchOfferAction(OFFER.id)(vi.fn(), () => undefined, api);
       expect(fetchOfferAction.rejected.match(result)).toBe(true);
       expect(result.payload).toBe('not-found');
     });
 
     it.each([0, 1, 2])('Возвращает ошибку загрузки при сбое ресурса %i', async (index) => {
       adapter.onGet(paths[index]).reply(500);
-      const result = await fetchOfferAction(offer.id)(vi.fn(), () => undefined, api);
+      const result = await fetchOfferAction(OFFER.id)(vi.fn(), () => undefined, api);
       expect(fetchOfferAction.rejected.match(result)).toBe(true);
       expect(result.payload).toBe('error');
     });
 
     it('Возвращает ошибку загрузки при недоступности сети', async () => {
       adapter.onGet(paths[0]).networkError();
-      const result = await fetchOfferAction(offer.id)(vi.fn(), () => undefined, api);
+      const result = await fetchOfferAction(OFFER.id)(vi.fn(), () => undefined, api);
       expect(fetchOfferAction.rejected.match(result)).toBe(true);
       expect(result.payload).toBe('error');
     });

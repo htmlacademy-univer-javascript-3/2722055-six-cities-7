@@ -24,9 +24,9 @@ export const fetchOffersAction = createAsyncThunk<void, undefined, {
   extra: AxiosInstance;
 }>(
   'offers/fetchOffers',
-  async (_arg, { dispatch, extra: api }) => {
-    const { data } = await api.get<Offer[]>('/offers');
-    dispatch(loadOffers(data));
+  async (_argument, { dispatch, extra: api }) => {
+    const { data: offers } = await api.get<Offer[]>('/offers');
+    dispatch(loadOffers(offers));
   },
 );
 
@@ -36,15 +36,15 @@ export const fetchFavoritesAction = createAsyncThunk<FavoriteOffer[], undefined,
   rejectValue: 'unauthorized' | 'error';
 }>(
   'favorites/fetchFavorites',
-  async (_arg, { dispatch, extra: api, getState, rejectWithValue }) => {
+  async (_argument, { dispatch, extra: api, getState, rejectWithValue }) => {
     const requestToken = getToken();
     const revision = getState().favorites.revision;
     try {
-      const { data } = await api.get<FavoriteOffer[]>('/favorite');
+      const { data: favoriteOffers } = await api.get<FavoriteOffer[]>('/favorite');
       if (getToken() !== requestToken) {
         return rejectWithValue('error');
       }
-      return getState().favorites.revision === revision ? data : getState().favorites.offers;
+      return getState().favorites.revision === revision ? favoriteOffers : getState().favorites.offers;
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401 && getToken() === requestToken) {
         dropToken();
@@ -54,7 +54,7 @@ export const fetchFavoritesAction = createAsyncThunk<FavoriteOffer[], undefined,
       return rejectWithValue('error');
     }
   },
-  { condition: (_arg, { getState }) => getState().favorites.status !== 'loading' },
+  { condition: (_argument, { getState }) => getState().favorites.status !== 'loading' },
 );
 
 export const changeFavoriteAction = createAsyncThunk<Offer, FavoriteData, {
@@ -90,7 +90,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, {
   state: FavoritesRequestState;
 }>(
   'user/checkAuth',
-  async (_arg, { dispatch, extra: api }) => {
+  async (_argument, { dispatch, extra: api }) => {
     try {
       const { data } = await api.get<AuthInfo>('/login');
       const { token, ...user } = data;
@@ -137,7 +137,7 @@ export const logoutAction = createAsyncThunk<void, undefined, {
   extra: AxiosInstance;
 }>(
   'user/logout',
-  async (_arg, { dispatch, extra: api }) => {
+  async (_argument, { dispatch, extra: api }) => {
     try {
       await api.delete('/logout');
     } catch (error) {

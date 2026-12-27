@@ -1,13 +1,13 @@
 import type { CityName, FavoriteOffer } from '../../../types';
 
 export function groupFavoritesByCity(
-  items: FavoriteOffer[],
+  offers: FavoriteOffer[],
 ): Partial<Record<CityName, FavoriteOffer[]>> {
-  return items.reduce<Partial<Record<CityName, FavoriteOffer[]>>>(
-    (acc, item) => {
-      const city = item.city.name;
-      (acc[city] ??= []).push(item);
-      return acc;
+  return offers.reduce<Partial<Record<CityName, FavoriteOffer[]>>>(
+    (groups, offer) => {
+      const cityName = offer.city.name;
+      (groups[cityName] ??= []).push(offer);
+      return groups;
     },
     {},
   );

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import BookmarkButton from '../../../../components/bookmark-button';
-import { routes } from '../../../../routes/config/routes';
+import { ROUTES } from '../../../../routes/config';
 import type { FavoriteOffer } from '../../../../types';
 
 function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
@@ -12,7 +12,7 @@ function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
         </div>
       )}
       <div className="favorites__image-wrapper place-card__image-wrapper">
-        <Link to={routes.offer.create(offer.id)}>
+        <Link to={ROUTES.offer.create(offer.id)}>
           <img
             className="place-card__image"
             src={offer.previewImage}
@@ -37,7 +37,7 @@ function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
           </div>
         </div>
         <h2 className="place-card__name">
-          <Link to={routes.offer.create(offer.id)}>{offer.title}</Link>
+          <Link to={ROUTES.offer.create(offer.id)}>{offer.title}</Link>
         </h2>
         <p className="place-card__type">{offer.type}</p>
       </div>

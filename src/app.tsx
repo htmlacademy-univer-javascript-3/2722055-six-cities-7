@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/header/header';
 import Spinner from './components/spinner';
 import { AuthorizationStatus } from './consts';
@@ -8,7 +8,7 @@ import FavoritesPage from './pages/favorites-page';
 import OfferPage from './pages/offer-page';
 import NotFoundPage from './pages/not-found-page';
 import PrivateRoute from './routes/private-route';
-import { routes } from './routes/config/routes';
+import { ROUTES } from './routes/config';
 import { useAppSelector } from './hooks';
 import { selectAuthorizationStatus } from './store/user/selectors';
 import { selectHasOffersLoadingError, selectIsOffersLoading } from './store/offers/selectors';
@@ -24,38 +24,34 @@ function App() {
 
   if (hasOffersLoadingError) {
     return (
-      <BrowserRouter>
-        <div className="page">
-          <Header />
-          <main className="page__main container">
-            <p role="alert">Could not load offers. Please try again later.</p>
-          </main>
-        </div>
-      </BrowserRouter>
+      <div className="page">
+        <Header />
+        <main className="page__main container">
+          <p role="alert">Could not load offers. Please try again later.</p>
+        </main>
+      </div>
     );
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path={routes.main.mask}
-          element={<MainPage />}
-        />
-        <Route path={routes.login.mask} element={<LoginPage />} />
-        <Route
-          path={routes.favorites.mask}
-          element={
-            <PrivateRoute>
-              <FavoritesPage />
-            </PrivateRoute>
-          }
-        />
-        <Route path={routes.offer.mask} element={<OfferPage />} />
-        <Route path={routes.notFound.mask} element={<NotFoundPage />} />
-        <Route path="*" element={<Navigate to={routes.notFound.create()} replace />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route
+        path={ROUTES.main.mask}
+        element={<MainPage />}
+      />
+      <Route path={ROUTES.login.mask} element={<LoginPage />} />
+      <Route
+        path={ROUTES.favorites.mask}
+        element={
+          <PrivateRoute>
+            <FavoritesPage />
+          </PrivateRoute>
+        }
+      />
+      <Route path={ROUTES.offer.mask} element={<OfferPage />} />
+      <Route path={ROUTES.notFound.mask} element={<NotFoundPage />} />
+      <Route path="*" element={<Navigate to={ROUTES.notFound.create()} replace />} />
+    </Routes>
   );
 }
 

@@ -14,8 +14,8 @@ function useMap(
       const initialCity = initialCityRef.current;
       const instance = new Map(mapRef.current, {
         center: {
-          lat: initialCity.lat,
-          lng: initialCity.lng,
+          lat: initialCity.latitude,
+          lng: initialCity.longitude,
         },
         zoom: initialCity.zoom,
       });

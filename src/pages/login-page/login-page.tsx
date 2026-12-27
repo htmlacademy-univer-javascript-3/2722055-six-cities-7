@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import Header from '../../components/header/header';
 import { AuthorizationStatus, CITIES } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { routes } from '../../routes/config/routes';
+import { ROUTES } from '../../routes/config';
 import { changeCity } from '../../store/action';
 import { loginAction } from '../../store/api-actions';
 import { selectAuthorizationStatus } from '../../store/user/selectors';
@@ -39,7 +39,7 @@ function LoginPage() {
   };
 
   if (authorizationStatus === AuthorizationStatus.Auth) {
-    return <Navigate to={routes.main.create()} replace />;
+    return <Navigate to={ROUTES.main.create()} replace />;
   }
 
   return (
@@ -93,7 +93,7 @@ function LoginPage() {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={routes.main.create()} onClick={() => dispatch(changeCity(city))}>
+              <Link className="locations__item-link" to={ROUTES.main.create()} onClick={() => dispatch(changeCity(city))}>
                 <span>{city.title}</span>
               </Link>
             </div>

@@ -5,8 +5,8 @@ import Header from '../../components/header/header';
 import type { City } from '../../types';
 import CityList from '../../entities/city/ui/city-list';
 import { OfferList, SortingOptions } from '../../entities/offer';
-import type { SortType } from '../../entities/offer/consts/sorting';
-import { sortOffers } from '../../entities/offer/utils/sort-offers';
+import type { SortType } from '../../entities/offer/consts';
+import { sortOffers } from '../../entities/offer/utils';
 import Map from '../../entities/map/ui/map';
 import { CITIES } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -24,8 +24,8 @@ function MainPage() {
   const points = useMemo(() => cityOffers.map((offer) => ({
     id: offer.id,
     title: offer.title,
-    lat: offer.location.latitude,
-    lng: offer.location.longitude,
+    latitude: offer.location.latitude,
+    longitude: offer.location.longitude,
   })), [cityOffers]);
 
   const handleCityChange = useCallback((selectedCity: City) => {

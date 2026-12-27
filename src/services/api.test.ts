@@ -1,18 +1,18 @@
 import MockAdapter from 'axios-mock-adapter';
-import { createAPI } from './api';
+import { createApi } from './api';
 import { dropToken, saveToken } from './token';
 
 describe('Клиент API', () => {
   afterEach(() => localStorage.clear());
 
   it('Использует адрес сервера из ТЗ и таймаут пять секунд', () => {
-    const api = createAPI();
+    const api = createApi();
     expect(api.defaults.baseURL).toBe('https://14.design.htmlacademy.pro/six-cities');
     expect(api.defaults.timeout).toBe(5000);
   });
 
   it('Передаёт актуальный токен в X-Token и убирает его после завершения сеанса', async () => {
-    const api = createAPI();
+    const api = createApi();
     const adapter = new MockAdapter(api);
     adapter.onGet('/login').reply(200, {});
     localStorage.clear();

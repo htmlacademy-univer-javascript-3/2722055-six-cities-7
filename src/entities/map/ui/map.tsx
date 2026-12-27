@@ -1,17 +1,17 @@
 import { memo, useRef, useEffect } from 'react';
 import { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import useMap from '../hooks/use-map';
+import useMap from '../hooks';
 import type { City, Point } from '../../../types';
 import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../consts';
 
-const defaultIcon = new Icon({
+const DEFAULT_ICON = new Icon({
   iconUrl: URL_MARKER_DEFAULT,
   iconSize: [27, 39],
   iconAnchor: [13.5, 39],
 });
 
-const activeIcon = new Icon({
+const ACTIVE_ICON = new Icon({
   iconUrl: URL_MARKER_CURRENT,
   iconSize: [27, 39],
   iconAnchor: [13.5, 39],
@@ -31,13 +31,13 @@ function Map(props: MapProps): JSX.Element {
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
   const markersRef = useRef<{ id?: string; marker: Marker }[]>([]);
-  const { lat, lng, zoom } = city;
+  const { latitude, longitude, zoom } = city;
 
   useEffect(() => {
     if (map) {
-      map.setView({ lat, lng }, zoom);
+      map.setView({ lat: latitude, lng: longitude }, zoom);
     }
-  }, [map, lat, lng, zoom]);
+  }, [map, latitude, longitude, zoom]);
 
   useEffect(() => {
     if (map) {
@@ -45,10 +45,10 @@ function Map(props: MapProps): JSX.Element {
       points.forEach((point) => {
         const marker = new Marker(
           {
-            lat: point.lat,
-            lng: point.lng,
+            lat: point.latitude,
+            lng: point.longitude,
           },
-          { icon: defaultIcon },
+          { icon: DEFAULT_ICON },
         );
 
         marker.addTo(markerLayer);
@@ -64,7 +64,7 @@ function Map(props: MapProps): JSX.Element {
 
   useEffect(() => {
     markersRef.current.forEach(({ id, marker }) => {
-      const icon = id === activeOfferId ? activeIcon : defaultIcon;
+      const icon = id === activeOfferId ? ACTIVE_ICON : DEFAULT_ICON;
       if (marker.options.icon !== icon) {
         marker.setIcon(icon);
       }

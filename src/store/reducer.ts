@@ -1,8 +1,8 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import { offerReducer } from './offer/reducer';
-import { offersReducer } from './offers/reducer';
-import { userReducer } from './user/reducer';
-import { favoritesReducer } from './favorites/reducer';
+import { offerReducer } from './offer';
+import { offersReducer } from './offers';
+import { userReducer } from './user';
+import { favoritesReducer } from './favorites';
 
 export const reducer = combineReducers({
   offers: offersReducer,

@@ -1,4 +1,4 @@
-export const routes = {
+export const ROUTES = {
   main: {
     mask: '/',
     create: () => '/',
@@ -19,4 +19,4 @@ export const routes = {
     mask: '/404',
     create: () => '/404',
   },
-};
+} as const;

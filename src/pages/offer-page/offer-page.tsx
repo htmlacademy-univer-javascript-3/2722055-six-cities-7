@@ -9,7 +9,7 @@ import { OfferList, OfferReviewForm } from '../../entities/offer';
 import ReviewList from '../../entities/review/ui/review-list';
 import Map from '../../entities/map/ui';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { routes } from '../../routes/config/routes';
+import { ROUTES } from '../../routes/config';
 import { fetchOfferAction } from '../../store/api-actions';
 import { selectOfferCity, selectOfferPage, selectOfferPoints } from '../../store/offer/selectors';
 import { selectAuthorizationStatus } from '../../store/user/selectors';
@@ -30,7 +30,7 @@ function OfferPage() {
   }, [dispatch, id]);
 
   if (!id) {
-    return <Navigate to={routes.notFound.create()} replace />;
+    return <Navigate to={ROUTES.notFound.create()} replace />;
   }
 
   if (page.id !== id || page.status === 'idle' || page.status === 'loading') {
@@ -38,7 +38,7 @@ function OfferPage() {
   }
 
   if (page.status === 'not-found') {
-    return <Navigate to={routes.notFound.create()} replace />;
+    return <Navigate to={ROUTES.notFound.create()} replace />;
   }
 
   if (page.status === 'error' || !page.data) {
@@ -137,7 +137,7 @@ function OfferPage() {
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <ReviewList list={reviews} />
+                <ReviewList reviews={reviews} />
                 {authorizationStatus === AuthorizationStatus.Auth && (
                   <OfferReviewForm offerId={offer.id} key={offer.id} />
                 )}

@@ -1,5 +1,5 @@
 import { createSelector } from '@reduxjs/toolkit';
-import { groupFavoritesByCity } from '../../entities/favorite/utils/group-favorites-by-city';
+import { groupFavoritesByCity } from '../../entities/favorite/utils';
 import type { CityName } from '../../types';
 import type { RootState } from '..';
 
@@ -9,5 +9,5 @@ export const selectFavoritesStatus = (state: RootState) => state.favorites.statu
 export const selectFavoritePendingIds = (state: RootState) => state.favorites.pendingIds;
 export const selectFavoriteGroups = createSelector([selectFavoriteOffers], groupFavoritesByCity);
 export const selectFavoriteCities = createSelector([selectFavoriteGroups], (groups) =>
-  (Object.keys(groups) as CityName[]).sort((first, second) => first.localeCompare(second)),
+  (Object.keys(groups) as CityName[]).sort((firstCity, secondCity) => firstCity.localeCompare(secondCity)),
 );

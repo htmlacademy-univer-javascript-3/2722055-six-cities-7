@@ -1,12 +1,12 @@
 import { AuthorizationStatus, CITIES } from '../../consts';
-import { favoriteOffer, nearbyOffer, offer } from '../../test-utils/fixtures';
+import { FAVORITE_OFFER, NEARBY_OFFER, OFFER } from '../../test-utils/fixtures';
 import { changeCity, loadOffers, requireAuthorization } from '../action';
 import { changeFavoriteAction, fetchFavoritesAction, fetchOffersAction } from '../api-actions';
 import { offersReducer } from './reducer';
 
 describe('Редьюсер списка предложений', () => {
   const initialState = { city: CITIES[0], offers: [], isOffersLoading: true, hasOffersLoadingError: false };
-  const loadedState = { ...initialState, offers: [offer, nearbyOffer], isOffersLoading: false };
+  const loadedState = { ...initialState, offers: [OFFER, NEARBY_OFFER], isOffersLoading: false };
 
   it('Начинает с Парижа, пустого списка и включённой загрузки', () => {
     expect(offersReducer(undefined, { type: 'unknown' })).toEqual(initialState);
@@ -23,7 +23,7 @@ describe('Редьюсер списка предложений', () => {
     expect(loadedState.city.title).toBe('Paris');
   });
 
-  it.each([{ offers: [offer, nearbyOffer] }, { offers: [] }])('Заменяет полный список предложений', ({ offers }) => {
+  it.each([{ offers: [OFFER, NEARBY_OFFER] }, { offers: [] }])('Заменяет полный список предложений', ({ offers }) => {
     const result = offersReducer(loadedState, loadOffers(offers));
     expect(result.offers).toEqual(offers);
     expect(result.city).toEqual(loadedState.city);
@@ -40,7 +40,7 @@ describe('Редьюсер списка предложений', () => {
   });
 
   it('Синхронизирует отметки избранного со списком с сервера', () => {
-    const action = fetchFavoritesAction.fulfilled([favoriteOffer], 'favorites', undefined);
+    const action = fetchFavoritesAction.fulfilled([FAVORITE_OFFER], 'favorites', undefined);
     const result = offersReducer(loadedState, action);
     expect(result.offers.map((item) => item.isFavorite)).toEqual([true, false]);
   });
@@ -51,15 +51,15 @@ describe('Редьюсер списка предложений', () => {
   });
 
   it.each([true, false])('Устанавливает отметку избранного %s у соответствующего предложения', (isFavorite) => {
-    const response = { ...offer, isFavorite };
-    const action = changeFavoriteAction.fulfilled(response, 'change', { offerId: offer.id, isFavorite });
+    const response = { ...OFFER, isFavorite };
+    const action = changeFavoriteAction.fulfilled(response, 'change', { offerId: OFFER.id, isFavorite });
     const result = offersReducer(loadedState, action);
     expect(result.offers[0].isFavorite).toBe(isFavorite);
     expect(result.offers[1]).toBe(loadedState.offers[1]);
   });
 
   it('Игнорирует изменение избранного для предложения вне списка', () => {
-    const action = changeFavoriteAction.fulfilled({ ...offer, id: 'other' }, 'change', { offerId: 'other', isFavorite: true });
+    const action = changeFavoriteAction.fulfilled({ ...OFFER, id: 'other' }, 'change', { offerId: 'other', isFavorite: true });
     expect(offersReducer(loadedState, action)).toBe(loadedState);
   });
 

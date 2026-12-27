@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import type { FormEvent } from 'react';
-import { RATINGS } from '../../consts/ratings';
+import { RATINGS } from '../../consts';
 import type { RatingValueType } from '../../../../types';
 import { useAppDispatch } from '../../../../hooks';
 import { postReviewAction } from '../../../../store/api-actions';
@@ -68,7 +68,7 @@ function OfferReviewForm({ offerId }: { offerId: string }) {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={reviewText}
         disabled={isSubmitting}
-        onChange={(e) => setReviewText(e.target.value)}
+        onChange={(event) => setReviewText(event.target.value)}
       />
       {error && <p role="alert">{error}</p>}
       <div className="reviews__button-wrapper">

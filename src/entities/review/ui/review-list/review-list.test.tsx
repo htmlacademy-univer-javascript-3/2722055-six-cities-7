@@ -1,17 +1,17 @@
 import { render, screen } from '@testing-library/react';
-import { review } from '../../../../test-utils/fixtures';
+import { REVIEW } from '../../../../test-utils/fixtures';
 import ReviewList from './review-list';
 
 describe('Отрисовка списка отзывов', () => {
   it('Показывает десять самых новых отзывов, сохраняя общее количество и исходный порядок данных', () => {
     const reviews = Array.from({ length: 12 }, (_, index) => ({
-      ...review,
+      ...REVIEW,
       id: `review-${index}`,
       comment: `Отзыв ${index}`,
       date: new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
     }));
     const original = [...reviews];
-    render(<ReviewList list={reviews} />);
+    render(<ReviewList reviews={reviews} />);
     expect(screen.getByRole('heading', { name: 'Reviews · 12' })).toBeInTheDocument();
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(10);
@@ -23,16 +23,16 @@ describe('Отрисовка списка отзывов', () => {
   });
 
   it('Отображает количество отзывов и все отзывы', () => {
-    const secondReview = { ...review, id: 'review-2', comment: 'Another review' };
-    render(<ReviewList list={[review, secondReview]} />);
+    const secondReview = { ...REVIEW, id: 'review-2', comment: 'Another review' };
+    render(<ReviewList reviews={[REVIEW, secondReview]} />);
     expect(screen.getByRole('heading', { name: 'Reviews · 2' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(screen.getByText(review.comment)).toBeInTheDocument();
+    expect(screen.getByText(REVIEW.comment)).toBeInTheDocument();
     expect(screen.getByText(secondReview.comment)).toBeInTheDocument();
   });
 
   it('Отображает нулевое количество отзывов для пустого списка', () => {
-    render(<ReviewList list={[]} />);
+    render(<ReviewList reviews={[]} />);
     expect(screen.getByRole('heading', { name: 'Reviews · 0' })).toBeInTheDocument();
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });

@@ -1,5 +1,5 @@
 import { AuthorizationStatus } from '../../consts';
-import { user } from '../../test-utils/fixtures';
+import { USER } from '../../test-utils/fixtures';
 import { requireAuthorization, setUser } from '../action';
 import { userReducer } from './reducer';
 
@@ -11,24 +11,24 @@ describe('Редьюсер пользователя', () => {
   });
 
   it('Сохраняет текущее состояние при неизвестном действии', () => {
-    const state = { authorizationStatus: AuthorizationStatus.Auth, user };
+    const state = { authorizationStatus: AuthorizationStatus.Auth, user: USER };
     expect(userReducer(state, { type: 'unknown' })).toBe(state);
   });
 
   it('Сохраняет данные пользователя и не изменяет статус авторизации', () => {
-    expect(userReducer(initialState, setUser(user))).toEqual({ ...initialState, user });
+    expect(userReducer(initialState, setUser(USER))).toEqual({ ...initialState, user: USER });
     expect(initialState.user).toBeNull();
   });
 
   it('Устанавливает статус авторизованного пользователя и сохраняет его данные', () => {
-    const state = { ...initialState, user };
+    const state = { ...initialState, user: USER };
     expect(userReducer(state, requireAuthorization(AuthorizationStatus.Auth)))
-      .toEqual({ authorizationStatus: AuthorizationStatus.Auth, user });
+      .toEqual({ authorizationStatus: AuthorizationStatus.Auth, user: USER });
   });
 
   it.each([AuthorizationStatus.NoAuth, AuthorizationStatus.Unknown])('Очищает данные пользователя при статусе %s', (status) => {
-    const state = { authorizationStatus: AuthorizationStatus.Auth, user };
+    const state = { authorizationStatus: AuthorizationStatus.Auth, user: USER };
     expect(userReducer(state, requireAuthorization(status))).toEqual({ authorizationStatus: status, user: null });
-    expect(state.user).toEqual(user);
+    expect(state.user).toEqual(USER);
   });
 });

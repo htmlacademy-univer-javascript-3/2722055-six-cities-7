@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 import BookmarkButton from '../../../../components/bookmark-button';
 import type { Offer } from '../../../../types';
-import { routes } from '../../../../routes/config/routes';
+import { ROUTES } from '../../../../routes/config';
 
 type OfferPropType = {
   offer: Offer;
@@ -30,7 +30,7 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
           'place-card__image-wrapper',
         )}
       >
-        <Link to={routes.offer.create(offer.id)}>
+        <Link to={ROUTES.offer.create(offer.id)}>
           <img
             className="place-card__image"
             src={offer.previewImage}
@@ -55,7 +55,7 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
           </div>
         </div>
         <h2 className="place-card__name">
-          <Link to={routes.offer.create(offer.id)}>{offer.title}</Link>
+          <Link to={ROUTES.offer.create(offer.id)}>{offer.title}</Link>
         </h2>
         <p className="place-card__type">{offer.type}</p>
       </div>

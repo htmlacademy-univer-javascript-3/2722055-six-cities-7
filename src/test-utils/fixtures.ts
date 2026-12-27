@@ -1,13 +1,13 @@
 import type { FavoriteOffer, Offer, OfferDetails, OfferPageData, Review, User } from '../types';
 
-export const user: User = {
+export const USER: User = {
   name: 'Test User',
   email: 'user@example.com',
   avatarUrl: '/img/avatar.svg',
   isPro: false,
 };
 
-export const offer: Offer = {
+export const OFFER: Offer = {
   id: 'offer-1',
   title: 'Paris apartment',
   type: 'apartment',
@@ -23,8 +23,8 @@ export const offer: Offer = {
   rating: 4.5,
 };
 
-export const nearbyOffer: Offer = {
-  ...offer,
+export const NEARBY_OFFER: Offer = {
+  ...OFFER,
   id: 'offer-2',
   title: 'Quiet room',
   type: 'room',
@@ -33,10 +33,10 @@ export const nearbyOffer: Offer = {
   isPremium: false,
 };
 
-export const favoriteOffer: FavoriteOffer = { ...offer, isFavorite: true };
+export const FAVORITE_OFFER: FavoriteOffer = { ...OFFER, isFavorite: true };
 
-export const offerDetails: OfferDetails = {
-  ...offer,
+export const OFFER_DETAILS: OfferDetails = {
+  ...OFFER,
   description: 'A comfortable apartment close to the city centre.',
   bedrooms: 2,
   maxAdults: 4,
@@ -45,7 +45,7 @@ export const offerDetails: OfferDetails = {
   images: ['/img/apartment-01.jpg', '/img/apartment-02.jpg'],
 };
 
-export const review: Review = {
+export const REVIEW: Review = {
   id: 'review-1',
   comment: 'A comfortable apartment with a friendly host and an excellent location.',
   date: '2026-06-15T12:00:00.000Z',
@@ -53,8 +53,8 @@ export const review: Review = {
   user: { name: 'Reviewer', avatarUrl: '/img/avatar-max.jpg', isPro: false },
 };
 
-export const offerPageData: OfferPageData = {
-  offer: offerDetails,
-  nearbyOffers: [nearbyOffer],
-  reviews: [review],
+export const OFFER_PAGE_DATA: OfferPageData = {
+  offer: OFFER_DETAILS,
+  nearbyOffers: [NEARBY_OFFER],
+  reviews: [REVIEW],
 };

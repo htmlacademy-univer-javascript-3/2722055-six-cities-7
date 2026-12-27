@@ -2,8 +2,8 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { CITIES } from '../../consts';
-import { user } from '../../test-utils/fixtures';
-import { createApiStore, pendingResponse, renderWithApi } from '../../test-utils/integration';
+import { USER } from '../../test-utils/fixtures';
+import { createApiStore, createPendingResponse, renderWithApi } from '../../test-utils/integration';
 import LoginPage from './login-page';
 
 describe('Взаимодействие с формой входа', () => {
@@ -23,19 +23,19 @@ describe('Взаимодействие с формой входа', () => {
   }
 
   async function fillForm(password = 'password123') {
-    await userEvent.type(screen.getByLabelText('E-mail'), user.email);
+    await userEvent.type(screen.getByLabelText('E-mail'), USER.email);
     await userEvent.type(screen.getByLabelText('Password'), password);
   }
 
   it('Отправляет введённые данные и открывает главную страницу после входа', async () => {
-    environment.adapter.onPost('/login').reply(200, { ...user, token: 'test-token' });
+    environment.adapter.onPost('/login').reply(200, { ...USER, token: 'test-token' });
     environment.adapter.onGet('/favorite').reply(200, []);
     renderPage();
     await fillForm();
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('heading', { name: 'Главная страница' })).toBeInTheDocument();
-    expect(JSON.parse(environment.adapter.history.post[0].data as string)).toEqual({ email: user.email, password: 'password123' });
-    expect(environment.store.getState().user.user).toEqual(user);
+    expect(JSON.parse(environment.adapter.history.post[0].data as string)).toEqual({ email: USER.email, password: 'password123' });
+    expect(environment.store.getState().user.user).toEqual(USER);
     await waitFor(() => expect(environment.store.getState().favorites.status).toBe('loaded'));
   });
 
@@ -72,13 +72,13 @@ describe('Взаимодействие с формой входа', () => {
     await fillForm();
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Некорректные данные');
-    expect(screen.getByLabelText('E-mail')).toHaveValue(user.email);
+    expect(screen.getByLabelText('E-mail')).toHaveValue(USER.email);
     expect(screen.getByLabelText('Password')).toHaveValue('password123');
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   });
 
   it('Блокирует повторную отправку до ответа сервера', async () => {
-    const pending = pendingResponse();
+    const pending = createPendingResponse();
     environment.adapter.onPost('/login').reply(() => pending.response);
     renderPage();
     await fillForm();
