@@ -10,6 +10,7 @@ type SortingOptionsProps = {
 
 function SortingOptions({ sortType, onSortChange }: SortingOptionsProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const handleSortingToggleButtonClick = () => setIsOpen(!isOpen);
 
   return (
     <form className="places__sorting" action="#" method="get">
@@ -18,7 +19,7 @@ function SortingOptions({ sortType, onSortChange }: SortingOptionsProps) {
         className="places__sorting-type button"
         type="button"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleSortingToggleButtonClick}
       >
         {sortType}
         <svg className="places__sorting-arrow" width="7" height="4">
@@ -30,25 +31,28 @@ function SortingOptions({ sortType, onSortChange }: SortingOptionsProps) {
           'places__options--opened': isOpen,
         })}
       >
-        {SORT_OPTIONS.map((option) => (
-          <li
-            className={classNames('places__option', {
-              'places__option--active': option === sortType,
-            })}
-            key={option}
-          >
-            <button
-              className="button"
-              type="button"
-              onClick={() => {
-                onSortChange(option);
-                setIsOpen(false);
-              }}
+        {SORT_OPTIONS.map((option) => {
+          const handleSortingOptionButtonClick = () => {
+            onSortChange(option);
+            setIsOpen(false);
+          };
+          return (
+            <li
+              className={classNames('places__option', {
+                'places__option--active': option === sortType,
+              })}
+              key={option}
             >
-              {option}
-            </button>
-          </li>
-        ))}
+              <button
+                className="button"
+                type="button"
+                onClick={handleSortingOptionButtonClick}
+              >
+                {option}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </form>
   );

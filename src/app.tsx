@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/header/header';
 import Spinner from './components/spinner';
-import { AuthorizationStatus } from './consts';
+import { AuthorizationStatus, ErrorMessage } from './consts';
 import MainPage from './pages/main-page';
 import LoginPage from './pages/login-page';
 import FavoritesPage from './pages/favorites-page';
@@ -27,7 +27,7 @@ function App() {
       <div className="page">
         <Header />
         <main className="page__main container">
-          <p role="alert">Could not load offers. Please try again later.</p>
+          <p role="alert">{ErrorMessage.OffersLoading}</p>
         </main>
       </div>
     );

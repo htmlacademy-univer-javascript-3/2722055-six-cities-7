@@ -1,3 +1,12 @@
+import type { RequestError, RequestStatus } from './consts';
+
+export type OfferType = 'apartment' | 'room' | 'house' | 'hotel';
+export type ReviewRating = 1 | 2 | 3 | 4 | 5;
+export type FavoriteRequestStatus = Exclude<RequestStatus, typeof RequestStatus.NotFound>;
+export type FavoriteRequestError = typeof RequestError.Unauthorized | typeof RequestError.Failure;
+export type OfferRequestError = typeof RequestError.NotFound | typeof RequestError.Failure;
+export type OfferHoverHandler = (offerId: string | null) => void;
+
 export type CityName =
   | 'Amsterdam'
   | 'Paris'
@@ -23,7 +32,7 @@ export type AuthInfo = User & { token: string };
 export interface Offer {
   id: string;
   title: string;
-  type: 'apartment' | 'room' | 'house' | 'hotel';
+  type: OfferType;
   price: number;
   previewImage: string;
   city: {
@@ -68,7 +77,7 @@ export interface Review {
 export type ReviewData = {
   offerId: string;
   comment: string;
-  rating: Exclude<RatingValueType, 0>;
+  rating: ReviewRating;
 };
 
 export type FavoriteOffer = Omit<Offer, 'isFavorite'> & { isFavorite: true };
@@ -78,9 +87,9 @@ export type FavoriteData = {
   isFavorite: boolean;
 };
 
-export type RatingValueType = 0 | 1 | 2 | 3 | 4 | 5;
+export type RatingValueType = 0 | ReviewRating;
 export type RatingType = {
-  value: RatingValueType;
+  value: ReviewRating;
   title: string;
 };
 

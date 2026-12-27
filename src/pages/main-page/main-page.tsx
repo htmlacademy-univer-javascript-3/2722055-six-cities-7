@@ -5,6 +5,7 @@ import Header from '../../components/header/header';
 import type { City } from '../../types';
 import CityList from '../../entities/city/ui/city-list';
 import { OfferList, SortingOptions } from '../../entities/offer';
+import { SortOption } from '../../entities/offer/consts';
 import type { SortType } from '../../entities/offer/consts';
 import { sortOffers } from '../../entities/offer/utils';
 import Map from '../../entities/map/ui/map';
@@ -14,7 +15,7 @@ import { changeCity } from '../../store/action';
 import { selectCity, selectCityOffers } from '../../store/offers/selectors';
 
 function MainPage() {
-  const [sortType, setSortType] = useState<SortType>('Popular');
+  const [sortType, setSortType] = useState<SortType>(SortOption.Popular);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const city = useAppSelector(selectCity);
   const cityOffers = useAppSelector(selectCityOffers);
@@ -62,7 +63,7 @@ function MainPage() {
                   {offers.length} places to stay in {city.title}
                 </b>
                 <SortingOptions sortType={sortType} onSortChange={setSortType} />
-                <OfferList offers={offers} setActiveOfferId={setActiveOfferId} />
+                <OfferList offers={offers} onActiveOfferChange={setActiveOfferId} />
               </section>
               <div className="cities__right-section">
                 <section className="cities__map map" aria-label="Offers on the map">

@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
 import { FAVORITE_OFFER, OFFER, USER } from '../../test-utils/fixtures';
 import { createApiStore, createPendingResponse, renderWithApi } from '../../test-utils/integration';
@@ -85,5 +85,26 @@ describe('Взаимодействие с кнопкой избранного', 
     await userEvent.click(screen.getByRole('button'));
     expect(await screen.findByRole('heading', { name: 'Вход' })).toBeInTheDocument();
     expect(environment.store.getState().user.authorizationStatus).toBe(AuthorizationStatus.NoAuth);
+  });
+
+  it('Не перенаправляет после ответа на запрос, если пользователь уже ушёл со страницы', async () => {
+    const pending = createPendingResponse();
+    environment.adapter.onPost(`/favorite/${OFFER.id}/1`).reply(() => pending.response);
+    renderWithApi(
+      <Routes>
+        <Route path="/" element={<><BookmarkButton offerId={OFFER.id} isFavorite={false} /><Link to="/other">Уйти со страницы</Link></>} />
+        <Route path="/other" element={<h1>Другая страница</h1>} />
+        <Route path="/login" element={<h1>Вход</h1>} />
+      </Routes>, environment,
+    );
+    await userEvent.click(screen.getByRole('button'));
+    await userEvent.click(screen.getByRole('link', { name: 'Уйти со страницы' }));
+    await act(async () => {
+      pending.resolve([401, {}]);
+      await pending.response;
+    });
+    await waitFor(() => expect(environment.store.getState().user.authorizationStatus).toBe(AuthorizationStatus.NoAuth));
+    expect(screen.getByRole('heading', { name: 'Другая страница' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Вход' })).not.toBeInTheDocument();
   });
 });

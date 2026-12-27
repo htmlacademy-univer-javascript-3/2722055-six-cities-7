@@ -1,15 +1,15 @@
 import { memo } from 'react';
 import classNames from 'classnames';
-import type { Offer } from '../../../../types';
+import type { Offer, OfferHoverHandler } from '../../../../types';
 import OfferCard from '../offer-card';
 
-type OfferListType = {
+type OfferListProps = {
   offers: Offer[];
   isNear?: boolean;
-  setActiveOfferId?: (id: string | null) => void;
+  onActiveOfferChange?: OfferHoverHandler;
 };
 
-function OfferList({ offers, isNear, setActiveOfferId }: OfferListType) {
+function OfferList({ offers, isNear, onActiveOfferChange }: OfferListProps) {
   return (
     <div
       className={classNames(
@@ -23,7 +23,7 @@ function OfferList({ offers, isNear, setActiveOfferId }: OfferListType) {
           offer={offer}
           isNear={isNear}
           key={offer.id}
-          setActiveOfferId={setActiveOfferId}
+          onActiveOfferChange={onActiveOfferChange}
         />
       ))}
     </div>

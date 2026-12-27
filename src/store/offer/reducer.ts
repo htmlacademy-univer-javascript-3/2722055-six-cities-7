@@ -1,5 +1,5 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { AuthorizationStatus } from '../../consts';
+import { AuthorizationStatus, RequestStatus } from '../../consts';
 import type { OfferPageData } from '../../types';
 import { requireAuthorization } from '../action';
 import { changeFavoriteAction, fetchFavoritesAction, fetchOfferAction, postReviewAction } from '../api-actions';
@@ -7,14 +7,14 @@ import { changeFavoriteAction, fetchFavoritesAction, fetchOfferAction, postRevie
 type OfferState = {
   id: string | null;
   requestId: string | null;
-  status: 'idle' | 'loading' | 'loaded' | 'not-found' | 'error';
+  status: RequestStatus;
   data: OfferPageData | null;
 };
 
 const INITIAL_STATE: OfferState = {
   id: null,
   requestId: null,
-  status: 'idle',
+  status: RequestStatus.Idle,
   data: null,
 };
 
@@ -51,18 +51,18 @@ export const offerReducer = createReducer(INITIAL_STATE, (builder) => {
     .addCase(fetchOfferAction.pending, (_state, action) => ({
       id: action.meta.arg,
       requestId: action.meta.requestId,
-      status: 'loading',
+      status: RequestStatus.Loading,
       data: null,
     }))
     .addCase(fetchOfferAction.fulfilled, (state, action) => {
       if (state.requestId === action.meta.requestId) {
-        state.status = 'loaded';
+        state.status = RequestStatus.Loaded;
         state.data = action.payload;
       }
     })
     .addCase(fetchOfferAction.rejected, (state, action) => {
       if (state.requestId === action.meta.requestId) {
-        state.status = action.payload ?? 'error';
+        state.status = action.payload ?? RequestStatus.Error;
       }
     })
     .addCase(postReviewAction.fulfilled, (state, action) => {

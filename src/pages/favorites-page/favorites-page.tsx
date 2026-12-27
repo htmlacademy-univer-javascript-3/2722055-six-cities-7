@@ -1,6 +1,7 @@
 import classNames from 'classnames';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ErrorMessage, RequestStatus } from '../../consts';
 import Header from '../../components/header/header';
 import Spinner from '../../components/spinner';
 import { FavoriteList } from '../../entities/favorite';
@@ -19,10 +20,10 @@ function FavoritesPage() {
     dispatch(fetchFavoritesAction());
   }, [dispatch]);
 
-  if (status === 'idle' || status === 'loading') {
+  if (status === RequestStatus.Idle || status === RequestStatus.Loading) {
     return <Spinner />;
   }
-  const isEmpty = status === 'loaded' && cities.length === 0;
+  const isEmpty = status === RequestStatus.Loaded && cities.length === 0;
 
   return (
     <div className={classNames('page', { 'page--favorites-empty': isEmpty })}>
@@ -32,8 +33,8 @@ function FavoritesPage() {
         <div className="page__favorites-container container">
           <section className={classNames('favorites', { 'favorites--empty': isEmpty })}>
             <h1 className={isEmpty ? 'visually-hidden' : 'favorites__title'}>{isEmpty ? 'Favorites (empty)' : 'Saved listing'}</h1>
-            {status === 'error' && (
-              <p role="alert">Could not load favorites. Please try again later.</p>
+            {status === RequestStatus.Error && (
+              <p role="alert">{ErrorMessage.FavoritesLoading}</p>
             )}
             {isEmpty && (
               <div className="favorites__status-wrapper">
@@ -41,7 +42,7 @@ function FavoritesPage() {
                 <p className="favorites__status-description">Save properties to narrow down search or plan your future trips.</p>
               </div>
             )}
-            {status !== 'error' && cities.length > 0 && (
+            {status !== RequestStatus.Error && cities.length > 0 && (
               <FavoriteList cities={cities} groups={groups} />
             )}
           </section>

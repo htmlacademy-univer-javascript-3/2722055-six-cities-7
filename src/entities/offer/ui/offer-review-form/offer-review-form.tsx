@@ -1,65 +1,80 @@
 import { Fragment, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { RATINGS } from '../../consts';
 import type { RatingValueType } from '../../../../types';
-import { useAppDispatch } from '../../../../hooks';
+import { ErrorMessage, RatingConfig, ReviewLimit } from '../../../../consts';
+import { useAppDispatch, useMountedRef } from '../../../../hooks';
 import { postReviewAction } from '../../../../store/api-actions';
 
-function OfferReviewForm({ offerId }: { offerId: string }) {
+type OfferReviewFormProps = {
+  offerId: string;
+};
+
+function OfferReviewForm({ offerId }: OfferReviewFormProps) {
   const [reviewText, setReviewText] = useState<string>('');
-  const [rating, setRating] = useState<RatingValueType>(0);
+  const [rating, setRating] = useState<RatingValueType>(RatingConfig.Empty);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dispatch = useAppDispatch();
+  const isMountedRef = useMountedRef();
+  const comment = reviewText.trim();
+  const isReviewValid = rating !== RatingConfig.Empty
+    && comment.length >= ReviewLimit.MinimumLength && comment.length <= ReviewLimit.MaximumLength;
+  const handleReviewTextareaChange = (event: ChangeEvent<HTMLTextAreaElement>) => setReviewText(event.target.value);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const comment = reviewText.trim();
-    if (isSubmitting || rating === 0 || comment.length < 50 || comment.length > 300) {
+    if (isSubmitting || !isReviewValid) {
       return;
     }
     setIsSubmitting(true);
     setError(null);
     dispatch(postReviewAction({ offerId, comment, rating })).then((result) => {
+      if (!isMountedRef.current) {
+        return;
+      }
       if (postReviewAction.fulfilled.match(result)) {
         setReviewText('');
-        setRating(0);
+        setRating(RatingConfig.Empty);
       } else {
-        setError(result.payload || 'Could not submit review. Please try again.');
+        setError(result.payload || ErrorMessage.ReviewSubmission);
       }
       setIsSubmitting(false);
     });
   };
 
   return (
-    <form className="reviews__form form" onSubmit={handleSubmit}>
+    <form className="reviews__form form" onSubmit={handleFormSubmit}>
       <label className="reviews__label form__label" htmlFor="review">
         Your review
       </label>
       <div className="reviews__rating-form form__rating">
-        {RATINGS.map(({ value, title }) => (
-          <Fragment key={value}>
-            <input
-              className="form__rating-input visually-hidden"
-              name="rating"
-              value={value}
-              id={`${value}-stars`}
-              type="radio"
-              checked={rating === value}
-              disabled={isSubmitting}
-              onChange={() => setRating(value)}
-            />
-            <label
-              htmlFor={`${value}-stars`}
-              className="reviews__rating-label form__rating-label"
-              title={title}
-            >
-              <svg className="form__star-image" width="37" height="33">
-                <use href="#icon-star" />
-              </svg>
-            </label>
-          </Fragment>
-        ))}
+        {RATINGS.map(({ value, title }) => {
+          const handleRatingInputChange = () => setRating(value);
+          return (
+            <Fragment key={value}>
+              <input
+                className="form__rating-input visually-hidden"
+                name="rating"
+                value={value}
+                id={`${value}-stars`}
+                type="radio"
+                checked={rating === value}
+                disabled={isSubmitting}
+                onChange={handleRatingInputChange}
+              />
+              <label
+                htmlFor={`${value}-stars`}
+                className="reviews__rating-label form__rating-label"
+                title={title}
+              >
+                <svg className="form__star-image" width="37" height="33">
+                  <use href="#icon-star" />
+                </svg>
+              </label>
+            </Fragment>
+          );
+        })}
       </div>
       <textarea
         className="reviews__textarea form__textarea"
@@ -68,7 +83,7 @@ function OfferReviewForm({ offerId }: { offerId: string }) {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={reviewText}
         disabled={isSubmitting}
-        onChange={(event) => setReviewText(event.target.value)}
+        onChange={handleReviewTextareaChange}
       />
       {error && <p role="alert">{error}</p>}
       <div className="reviews__button-wrapper">
@@ -76,12 +91,12 @@ function OfferReviewForm({ offerId }: { offerId: string }) {
           To submit review please make sure to set
           <span className="reviews__star">rating</span> and describe your stay
           with at least
-          <b className="reviews__text-amount">50 characters</b>, but no more than 300 characters.
+          <b className="reviews__text-amount">{ReviewLimit.MinimumLength} characters</b>, but no more than {ReviewLimit.MaximumLength} characters.
         </p>
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={isSubmitting || rating === 0 || reviewText.trim().length < 50 || reviewText.trim().length > 300}
+          disabled={isSubmitting || !isReviewValid}
         >
           Submit
         </button>

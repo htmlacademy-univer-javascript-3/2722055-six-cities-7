@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/config';
 import UserNav from '../user-nav';
 
-function Header({ isMain = false }: { isMain?: boolean }) {
+type HeaderProps = {
+  isMain?: boolean;
+};
+
+function Header({ isMain = false }: HeaderProps) {
   return (
     <header className="header">
       <div className="container">

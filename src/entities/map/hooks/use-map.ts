@@ -1,6 +1,7 @@
 import { useEffect, useState, MutableRefObject, useRef } from 'react';
 import { Map, TileLayer } from 'leaflet';
 import { City } from '../../../types';
+import { TileLayerConfig } from '../consts';
 
 function useMap(
   mapRef: MutableRefObject<HTMLElement | null>,
@@ -21,10 +22,9 @@ function useMap(
       });
 
       const layer = new TileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        TileLayerConfig.UrlTemplate,
         {
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          attribution: TileLayerConfig.Attribution,
         },
       );
 

@@ -1,12 +1,12 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { AuthorizationStatus } from '../../consts';
-import type { FavoriteOffer } from '../../types';
+import { AuthorizationStatus, RequestStatus } from '../../consts';
+import type { FavoriteOffer, FavoriteRequestStatus } from '../../types';
 import { requireAuthorization } from '../action';
 import { changeFavoriteAction, fetchFavoritesAction } from '../api-actions';
 
-type FavoritesState = {
+export type FavoritesState = {
   offers: FavoriteOffer[];
-  status: 'idle' | 'loading' | 'loaded' | 'error';
+  status: FavoriteRequestStatus;
   requestId: string | null;
   pendingIds: string[];
   revision: number;
@@ -14,7 +14,7 @@ type FavoritesState = {
 
 const INITIAL_STATE: FavoritesState = {
   offers: [],
-  status: 'idle',
+  status: RequestStatus.Idle,
   requestId: null,
   pendingIds: [],
   revision: 0,
@@ -28,18 +28,18 @@ export const favoritesReducer = createReducer(INITIAL_STATE, (builder) => {
       }
     })
     .addCase(fetchFavoritesAction.pending, (state, action) => {
-      state.status = 'loading';
+      state.status = RequestStatus.Loading;
       state.requestId = action.meta.requestId;
     })
     .addCase(fetchFavoritesAction.fulfilled, (state, action) => {
       if (state.requestId === action.meta.requestId) {
         state.offers = action.payload;
-        state.status = 'loaded';
+        state.status = RequestStatus.Loaded;
       }
     })
     .addCase(fetchFavoritesAction.rejected, (state, action) => {
       if (state.requestId === action.meta.requestId) {
-        state.status = 'error';
+        state.status = RequestStatus.Error;
       }
     })
     .addCase(changeFavoriteAction.pending, (state, action) => {

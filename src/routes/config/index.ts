@@ -1,3 +1,5 @@
+type OfferRouteId = number | string;
+
 export const ROUTES = {
   main: {
     mask: '/',
@@ -9,7 +11,7 @@ export const ROUTES = {
   },
   offer: {
     mask: '/offer/:id',
-    create: (id: number | string) => `/offer/${id}`,
+    create: (id: OfferRouteId) => `/offer/${id}`,
   },
   favorites: {
     mask: '/favorites',

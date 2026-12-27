@@ -1,12 +1,17 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import Header from '../../components/header/header';
-import { AuthorizationStatus, CITIES } from '../../consts';
-import { useAppDispatch, useAppSelector } from '../../hooks';
+import { AuthorizationStatus, CITIES, ErrorMessage } from '../../consts';
+import { useAppDispatch, useAppSelector, useMountedRef } from '../../hooks';
 import { ROUTES } from '../../routes/config';
 import { changeCity } from '../../store/action';
 import { loginAction } from '../../store/api-actions';
 import { selectAuthorizationStatus } from '../../store/user/selectors';
+
+const PasswordPattern = {
+  Letter: /\p{L}/u,
+  Digit: /\d/,
+} as const;
 
 function LoginPage() {
   const [email, setEmail] = useState('');
@@ -18,21 +23,31 @@ function LoginPage() {
     selectAuthorizationStatus,
   );
   const dispatch = useAppDispatch();
+  const isMountedRef = useMountedRef();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleEmailInputChange = (event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value);
+  const handlePasswordInputChange = (event: ChangeEvent<HTMLInputElement>) => setPassword(event.target.value);
+  const handleCityLinkClick = () => {
+    dispatch(changeCity(city));
+  };
+
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) {
       return;
     }
-    if (!/\p{L}/u.test(password) || !/\d/.test(password)) {
-      setError('Password must contain at least one letter and one digit.');
+    if (!PasswordPattern.Letter.test(password) || !PasswordPattern.Digit.test(password)) {
+      setError(ErrorMessage.Password);
       return;
     }
     setError(null);
     setIsSubmitting(true);
     dispatch(loginAction({ email: email.trim(), password })).then((result) => {
+      if (!isMountedRef.current) {
+        return;
+      }
       if (loginAction.rejected.match(result)) {
-        setError(result.payload || 'Could not sign in. Please try again.');
+        setError(result.payload || ErrorMessage.SignIn);
       }
       setIsSubmitting(false);
     });
@@ -50,7 +65,7 @@ function LoginPage() {
         <div className="page__login-container container">
           <section className="login">
             <h1 className="login__title">Sign in</h1>
-            <form className="login__form form" onSubmit={handleSubmit}>
+            <form className="login__form form" onSubmit={handleFormSubmit}>
               <div className="login__input-wrapper form__input-wrapper">
                 <label className="visually-hidden" htmlFor="login-email">
                   E-mail
@@ -62,7 +77,7 @@ function LoginPage() {
                   name="email"
                   placeholder="Email"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={handleEmailInputChange}
                   required
                 />
               </div>
@@ -77,7 +92,7 @@ function LoginPage() {
                   name="password"
                   placeholder="Password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={handlePasswordInputChange}
                   required
                 />
               </div>
@@ -93,7 +108,7 @@ function LoginPage() {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={ROUTES.main.create()} onClick={() => dispatch(changeCity(city))}>
+              <Link className="locations__item-link" to={ROUTES.main.create()} onClick={handleCityLinkClick}>
                 <span>{city.title}</span>
               </Link>
             </div>

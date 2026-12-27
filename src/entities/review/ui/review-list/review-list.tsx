@@ -1,9 +1,14 @@
 import { memo } from 'react';
 import type { Review } from '../../../../types';
+import { ReviewLimit } from '../../../../consts';
 import ReviewItem from '../review-item';
 
-function ReviewList({ reviews }: { reviews: Review[] }) {
-  const recentReviews = [...reviews].sort((firstReview, secondReview) => Date.parse(secondReview.date) - Date.parse(firstReview.date)).slice(0, 10);
+type ReviewListProps = {
+  reviews: Review[];
+};
+
+function ReviewList({ reviews }: ReviewListProps) {
+  const recentReviews = [...reviews].sort((firstReview, secondReview) => Date.parse(secondReview.date) - Date.parse(firstReview.date)).slice(0, ReviewLimit.VisibleCount);
   return (
     <>
       <h2 className="reviews__title">

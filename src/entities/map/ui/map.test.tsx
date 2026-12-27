@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { Map as LeafletMap, Marker } from 'leaflet';
 import { CITIES } from '../../../consts';
-import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../consts';
+import { MarkerConfig } from '../consts';
 import Map from './map';
 
 describe('Компонент карты', () => {
@@ -15,7 +15,7 @@ describe('Компонент карты', () => {
   it('Создаёт и удаляет карту без ошибок при повторном запуске эффектов в StrictMode', () => {
     const { container, unmount } = render(<StrictMode><Map city={CITIES[0]} points={points} activeOfferId="one" /></StrictMode>);
     expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(2);
-    expect(container.querySelector('.leaflet-marker-icon')).toHaveAttribute('src', URL_MARKER_CURRENT);
+    expect(container.querySelector('.leaflet-marker-icon')).toHaveAttribute('src', MarkerConfig.ActiveIconUrl);
     expect(() => unmount()).not.toThrow();
   });
 
@@ -25,13 +25,13 @@ describe('Компонент карты', () => {
     expect(markers).toHaveLength(2);
     const addTo = vi.spyOn(Marker.prototype, 'addTo');
     rerender(<Map city={CITIES[0]} points={points} activeOfferId="one" />);
-    expect(markers[0]).toHaveAttribute('src', URL_MARKER_CURRENT);
-    expect(markers[1]).toHaveAttribute('src', URL_MARKER_DEFAULT);
+    expect(markers[0]).toHaveAttribute('src', MarkerConfig.ActiveIconUrl);
+    expect(markers[1]).toHaveAttribute('src', MarkerConfig.DefaultIconUrl);
     rerender(<Map city={CITIES[0]} points={points} activeOfferId="two" />);
-    expect(markers[0]).toHaveAttribute('src', URL_MARKER_DEFAULT);
-    expect(markers[1]).toHaveAttribute('src', URL_MARKER_CURRENT);
+    expect(markers[0]).toHaveAttribute('src', MarkerConfig.DefaultIconUrl);
+    expect(markers[1]).toHaveAttribute('src', MarkerConfig.ActiveIconUrl);
     rerender(<Map city={CITIES[0]} points={points} />);
-    markers.forEach((marker) => expect(marker).toHaveAttribute('src', URL_MARKER_DEFAULT));
+    markers.forEach((marker) => expect(marker).toHaveAttribute('src', MarkerConfig.DefaultIconUrl));
     expect(addTo).not.toHaveBeenCalled();
   });
 
