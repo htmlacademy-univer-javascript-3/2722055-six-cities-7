@@ -3,19 +3,8 @@ import { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import useMap from '../hooks';
 import type { City, Point } from '../../../types';
-import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../consts';
-
-const DEFAULT_ICON = new Icon({
-  iconUrl: URL_MARKER_DEFAULT,
-  iconSize: [27, 39],
-  iconAnchor: [13.5, 39],
-});
-
-const ACTIVE_ICON = new Icon({
-  iconUrl: URL_MARKER_CURRENT,
-  iconSize: [27, 39],
-  iconAnchor: [13.5, 39],
-});
+import { MarkerConfig } from '../consts';
+import './map.css';
 
 type MapPoint = Point & { id?: string };
 
@@ -25,12 +14,29 @@ type MapProps = {
   activeOfferId?: string | null;
 };
 
+type OfferMarker = {
+  id?: string;
+  marker: Marker;
+};
+
+const DEFAULT_ICON = new Icon({
+  iconUrl: MarkerConfig.DefaultIconUrl,
+  iconSize: MarkerConfig.IconSize,
+  iconAnchor: MarkerConfig.IconAnchor,
+});
+
+const ACTIVE_ICON = new Icon({
+  iconUrl: MarkerConfig.ActiveIconUrl,
+  iconSize: MarkerConfig.IconSize,
+  iconAnchor: MarkerConfig.IconAnchor,
+});
+
 function Map(props: MapProps): JSX.Element {
   const { city, points, activeOfferId = null } = props;
 
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
-  const markersRef = useRef<{ id?: string; marker: Marker }[]>([]);
+  const markersRef = useRef<OfferMarker[]>([]);
   const { latitude, longitude, zoom } = city;
 
   useEffect(() => {
@@ -71,7 +77,7 @@ function Map(props: MapProps): JSX.Element {
     });
   }, [map, points, activeOfferId]);
 
-  return <div style={{ height: '100%', width: '100%' }} ref={mapRef}></div>;
+  return <div className="map__canvas" ref={mapRef}></div>;
 }
 
 const MemoizedMap = memo(Map);

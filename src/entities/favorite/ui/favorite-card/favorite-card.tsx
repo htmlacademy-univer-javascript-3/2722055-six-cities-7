@@ -2,8 +2,13 @@ import { Link } from 'react-router-dom';
 import BookmarkButton from '../../../../components/bookmark-button';
 import { ROUTES } from '../../../../routes/config';
 import type { FavoriteOffer } from '../../../../types';
+import { RatingConfig } from '../../../../consts';
 
-function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
+type FavoriteCardProps = {
+  offer: FavoriteOffer;
+};
+
+function FavoriteCard({ offer }: FavoriteCardProps) {
   return (
     <article className="favorites__card place-card">
       {offer.isPremium && (
@@ -32,7 +37,7 @@ function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${Math.round(offer.rating) * 20}%` }} />
+            <span style={{ width: `${Math.round(offer.rating) * RatingConfig.PercentPerStar}%` }} />
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

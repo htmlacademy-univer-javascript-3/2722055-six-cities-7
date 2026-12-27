@@ -4,7 +4,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import BookmarkButton from '../../components/bookmark-button';
 import Header from '../../components/header/header';
 import Spinner from '../../components/spinner';
-import { AuthorizationStatus } from '../../consts';
+import { AuthorizationStatus, ErrorMessage, OfferLimit, RatingConfig, RequestStatus } from '../../consts';
 import { OfferList, OfferReviewForm } from '../../entities/offer';
 import ReviewList from '../../entities/review/ui/review-list';
 import Map from '../../entities/map/ui';
@@ -33,20 +33,20 @@ function OfferPage() {
     return <Navigate to={ROUTES.notFound.create()} replace />;
   }
 
-  if (page.id !== id || page.status === 'idle' || page.status === 'loading') {
+  if (page.id !== id || page.status === RequestStatus.Idle || page.status === RequestStatus.Loading) {
     return <Spinner />;
   }
 
-  if (page.status === 'not-found') {
+  if (page.status === RequestStatus.NotFound) {
     return <Navigate to={ROUTES.notFound.create()} replace />;
   }
 
-  if (page.status === 'error' || !page.data) {
+  if (page.status === RequestStatus.Error || !page.data) {
     return (
       <div className="page">
         <Header />
         <main className="page__main container">
-          <p role="alert">Could not load offer. Please try again later.</p>
+          <p role="alert">{ErrorMessage.OfferLoading}</p>
         </main>
       </div>
     );
@@ -62,7 +62,7 @@ function OfferPage() {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.slice(0, 6).map((image) => (
+              {offer.images.slice(0, OfferLimit.GalleryImageCount).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -84,7 +84,7 @@ function OfferPage() {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
+                  <span style={{ width: `${Math.round(offer.rating) * RatingConfig.PercentPerStar}%` }}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">{offer.rating}</span>
@@ -153,7 +153,7 @@ function OfferPage() {
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <OfferList offers={nearbyOffers.slice(0, 3)} isNear />
+            <OfferList offers={nearbyOffers.slice(0, OfferLimit.NearbyOfferCount)} isNear />
           </section>
         </div>
       </main>

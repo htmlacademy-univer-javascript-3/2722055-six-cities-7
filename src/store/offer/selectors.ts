@@ -1,3 +1,4 @@
+import { OfferLimit } from '../../consts';
 import { createSelector } from '@reduxjs/toolkit';
 import type { City } from '../../types';
 import type { RootState } from '..';
@@ -14,7 +15,7 @@ export const selectOfferCity = createSelector([selectOffer], (offer): City | nul
 } : null);
 
 export const selectOfferPoints = createSelector([selectOffer, selectNearbyOffers], (offer, nearbyOffers) =>
-  offer ? [offer, ...(nearbyOffers ?? []).slice(0, 3)].map((item) => ({
+  offer ? [offer, ...(nearbyOffers ?? []).slice(0, OfferLimit.NearbyOfferCount)].map((item) => ({
     id: item.id,
     title: item.title,
     latitude: item.location.latitude,

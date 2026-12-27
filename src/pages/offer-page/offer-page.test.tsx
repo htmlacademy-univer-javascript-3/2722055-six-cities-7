@@ -8,8 +8,15 @@ import { createApiStore, createPendingResponse, renderWithApi } from '../../test
 import type { OfferPageData, Point } from '../../types';
 import OfferPage from './offer-page';
 
+type MapStubPoint = Point & { id: string };
+
+type MapStubProps = {
+  points: MapStubPoint[];
+  activeOfferId?: string | null;
+};
+
 vi.mock('../../entities/map/ui', () => {
-  function MapStub({ points, activeOfferId }: { points: (Point & { id: string })[]; activeOfferId?: string }) {
+  function MapStub({ points, activeOfferId }: MapStubProps) {
     return <div data-testid="map" data-points={points.map((point) => point.id).join(',')} data-active={activeOfferId} />;
   }
   return { default: MapStub };

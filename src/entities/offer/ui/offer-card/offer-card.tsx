@@ -2,22 +2,25 @@ import { memo } from 'react';
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 import BookmarkButton from '../../../../components/bookmark-button';
-import type { Offer } from '../../../../types';
+import type { Offer, OfferHoverHandler } from '../../../../types';
+import { RatingConfig } from '../../../../consts';
 import { ROUTES } from '../../../../routes/config';
 
-type OfferPropType = {
+type OfferCardProps = {
   offer: Offer;
   isNear?: boolean;
-  setActiveOfferId?: (id: string | null) => void;
+  onActiveOfferChange?: OfferHoverHandler;
 };
 
-function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
+function OfferCard({ offer, isNear, onActiveOfferChange }: OfferCardProps) {
   const prefix = isNear ? 'near-places' : 'cities';
+  const handleOfferCardMouseEnter = () => onActiveOfferChange?.(offer.id);
+  const handleOfferCardMouseLeave = () => onActiveOfferChange?.(null);
   return (
     <article
       className={classNames(`${prefix}__card`, 'place-card')}
-      onMouseEnter={() => setActiveOfferId?.(offer.id)}
-      onMouseLeave={() => setActiveOfferId?.(null)}
+      onMouseEnter={handleOfferCardMouseEnter}
+      onMouseLeave={handleOfferCardMouseLeave}
     >
       {offer.isPremium && (
         <div className="place-card__mark">
@@ -50,7 +53,7 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
+            <span style={{ width: `${Math.round(offer.rating) * RatingConfig.PercentPerStar}%` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

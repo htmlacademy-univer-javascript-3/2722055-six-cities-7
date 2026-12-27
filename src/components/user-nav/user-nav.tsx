@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AuthorizationStatus } from '../../consts';
-import { useAppDispatch, useAppSelector } from '../../hooks';
+import { AuthorizationStatus, ErrorMessage } from '../../consts';
+import { useAppDispatch, useAppSelector, useMountedRef } from '../../hooks';
 import { ROUTES } from '../../routes/config';
 import { logoutAction } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectUser } from '../../store/user/selectors';
@@ -12,13 +12,17 @@ function UserNav() {
   const user = useAppSelector(selectUser);
   const favoriteCount = useAppSelector(selectFavoriteCount);
   const dispatch = useAppDispatch();
+  const isMountedRef = useMountedRef();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [hasLogoutError, setHasLogoutError] = useState(false);
 
-  const handleSignOut = () => {
+  const handleSignOutButtonClick = () => {
     setIsLoggingOut(true);
     setHasLogoutError(false);
     dispatch(logoutAction()).then((result) => {
+      if (!isMountedRef.current) {
+        return;
+      }
       setHasLogoutError(logoutAction.rejected.match(result));
       setIsLoggingOut(false);
     });
@@ -47,7 +51,7 @@ function UserNav() {
               <button
                 className="header__nav-link button"
                 type="button"
-                onClick={handleSignOut}
+                onClick={handleSignOutButtonClick}
                 disabled={isLoggingOut}
               >
                 <span className="header__signout">Sign out</span>
@@ -66,7 +70,7 @@ function UserNav() {
           </li>
         )}
       </ul>
-      {hasLogoutError && <p role="alert">Could not sign out. Please try again.</p>}
+      {hasLogoutError && <p role="alert">{ErrorMessage.SignOut}</p>}
     </nav>
   );
 }

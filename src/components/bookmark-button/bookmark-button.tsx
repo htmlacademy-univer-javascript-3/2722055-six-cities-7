@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import classNames from 'classnames';
 import { useNavigate } from 'react-router-dom';
-import { AuthorizationStatus } from '../../consts';
-import { useAppDispatch, useAppSelector } from '../../hooks';
+import { AuthorizationStatus, ErrorMessage, RequestError, RequestStatus } from '../../consts';
+import { useAppDispatch, useAppSelector, useMountedRef } from '../../hooks';
 import { ROUTES } from '../../routes/config';
 import { changeFavoriteAction } from '../../store/api-actions';
-import { selectFavoriteOffers, selectFavoritePendingIds, selectFavoritesStatus } from '../../store/favorites/selectors';
+import { selectIsFavoritePending, selectIsOfferBookmarked, selectFavoritesStatus } from '../../store/favorites/selectors';
 import { selectAuthorizationStatus } from '../../store/user/selectors';
 
 type BookmarkButtonProps = {
@@ -14,27 +14,35 @@ type BookmarkButtonProps = {
   isOffer?: boolean;
 };
 
+const BookmarkConfig = {
+  Offer: { Prefix: 'offer', IconWidth: 31, IconHeight: 33 },
+  Card: { Prefix: 'place-card', IconWidth: 18, IconHeight: 19 },
+} as const;
+
 function BookmarkButton({ offerId, isFavorite, isOffer = false }: BookmarkButtonProps) {
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
-  const isPending = useAppSelector((state) => selectFavoritePendingIds(state).includes(offerId));
+  const isPending = useAppSelector((state) => selectIsFavoritePending(state, offerId));
   const favoritesStatus = useAppSelector(selectFavoritesStatus);
-  const isBookmarked = useAppSelector((state) => selectFavoritesStatus(state) === 'loaded'
-    ? selectFavoriteOffers(state).some((offer) => offer.id === offerId)
-    : isFavorite);
+  const isBookmarked = useAppSelector((state) => selectIsOfferBookmarked(state, offerId, isFavorite));
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const isMountedRef = useMountedRef();
   const [hasError, setHasError] = useState(false);
-  const prefix = isOffer ? 'offer' : 'place-card';
+  const config = isOffer ? BookmarkConfig.Offer : BookmarkConfig.Card;
+  const prefix = config.Prefix;
 
-  const handleClick = () => {
+  const handleBookmarkButtonClick = () => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
       navigate(ROUTES.login.create());
       return;
     }
     setHasError(false);
     dispatch(changeFavoriteAction({ offerId, isFavorite: !isBookmarked })).then((result) => {
+      if (!isMountedRef.current) {
+        return;
+      }
       if (changeFavoriteAction.rejected.match(result)) {
-        if (result.payload === 'unauthorized') {
+        if (result.payload === RequestError.Unauthorized) {
           navigate(ROUTES.login.create());
         } else {
           setHasError(true);
@@ -51,15 +59,15 @@ function BookmarkButton({ offerId, isFavorite, isOffer = false }: BookmarkButton
         })}
         type="button"
         aria-pressed={isBookmarked}
-        disabled={isPending || favoritesStatus === 'loading'}
-        onClick={handleClick}
+        disabled={isPending || favoritesStatus === RequestStatus.Loading}
+        onClick={handleBookmarkButtonClick}
       >
-        <svg className={`${prefix}__bookmark-icon`} width={isOffer ? 31 : 18} height={isOffer ? 33 : 19}>
+        <svg className={`${prefix}__bookmark-icon`} width={config.IconWidth} height={config.IconHeight}>
           <use href="#icon-bookmark" />
         </svg>
         <span className="visually-hidden">{isBookmarked ? 'In bookmarks' : 'To bookmarks'}</span>
       </button>
-      {hasError && <span role="alert">Could not update favorites. Please try again.</span>}
+      {hasError && <span role="alert">{ErrorMessage.FavoriteUpdate}</span>}
     </>
   );
 }

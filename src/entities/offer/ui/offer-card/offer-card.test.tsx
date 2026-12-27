@@ -13,7 +13,7 @@ describe('Отрисовка карточки предложения', () => {
 
   it('Передаёт идентификатор при наведении и сбрасывает его при уходе курсора', async () => {
     const onHover = vi.fn();
-    renderWithProviders(<OfferCard offer={OFFER} setActiveOfferId={onHover} />);
+    renderWithProviders(<OfferCard offer={OFFER} onActiveOfferChange={onHover} />);
     await userEvent.hover(screen.getByRole('article'));
     expect(onHover).toHaveBeenLastCalledWith(OFFER.id);
     await userEvent.unhover(screen.getByRole('article'));

@@ -7,7 +7,7 @@ import OfferList from './offer-list';
 describe('Отрисовка списка предложений', () => {
   it('Передаёт обработчик наведения каждой карточке списка', async () => {
     const onHover = vi.fn();
-    renderWithProviders(<OfferList offers={[OFFER, NEARBY_OFFER]} setActiveOfferId={onHover} />);
+    renderWithProviders(<OfferList offers={[OFFER, NEARBY_OFFER]} onActiveOfferChange={onHover} />);
     const cards = screen.getAllByRole('article');
     await userEvent.hover(cards[1]);
     expect(onHover).toHaveBeenLastCalledWith(NEARBY_OFFER.id);

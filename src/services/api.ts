@@ -2,19 +2,22 @@ import axios from 'axios';
 import type { AxiosInstance } from 'axios';
 import { getToken } from './token';
 
-const BASE_URL = 'https://14.design.htmlacademy.pro/six-cities';
-const REQUEST_TIMEOUT = 5000;
+const ApiConfig = {
+  BaseUrl: 'https://14.design.htmlacademy.pro/six-cities',
+  RequestTimeout: 5000,
+  TokenHeader: 'X-Token',
+} as const;
 
 export const createApi = (): AxiosInstance => {
   const api = axios.create({
-    baseURL: BASE_URL,
-    timeout: REQUEST_TIMEOUT,
+    baseURL: ApiConfig.BaseUrl,
+    timeout: ApiConfig.RequestTimeout,
   });
 
   api.interceptors.request.use((config) => {
     const token = getToken();
     if (token) {
-      config.headers['X-Token'] = token;
+      config.headers[ApiConfig.TokenHeader] = token;
     }
     return config;
   });

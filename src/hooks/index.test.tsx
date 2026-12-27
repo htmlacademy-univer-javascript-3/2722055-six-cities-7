@@ -8,10 +8,14 @@ import { selectCity } from '../store/offers/selectors';
 import { reducer } from '../store/reducer';
 import { useAppDispatch, useAppSelector } from './index';
 
+type StoreWrapperProps = {
+  children?: ReactNode;
+};
+
 describe('Типизированные хуки Redux', () => {
   function createStoreWrapper() {
     const store = configureStore({ reducer });
-    const wrapper = ({ children }: { children?: ReactNode }) => <Provider store={store}>{children}</Provider>;
+    const wrapper = ({ children }: StoreWrapperProps) => <Provider store={store}>{children}</Provider>;
     return { store, wrapper };
   }
 
