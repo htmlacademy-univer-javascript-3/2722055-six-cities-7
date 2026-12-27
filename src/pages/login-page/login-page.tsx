@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { AuthorizationStatus } from '../../consts';
+import Header from '../../components/header/header';
+import { AuthorizationStatus, CITIES } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { routes } from '../../routes/config/routes';
+import { changeCity } from '../../store/action';
 import { loginAction } from '../../store/api-actions';
 import { selectAuthorizationStatus } from '../../store/user/selectors';
 
@@ -11,6 +13,7 @@ function LoginPage() {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [city] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
   const authorizationStatus = useAppSelector(
     selectAuthorizationStatus,
   );
@@ -18,8 +21,11 @@ function LoginPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!password.trim()) {
-      setError('Password must contain a non-space character.');
+    if (isSubmitting) {
+      return;
+    }
+    if (!/\p{L}/u.test(password) || !/\d/.test(password)) {
+      setError('Password must contain at least one letter and one digit.');
       return;
     }
     setError(null);
@@ -38,23 +44,7 @@ function LoginPage() {
 
   return (
     <div className="page page--gray page--login">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={routes.main.create()}>
-                <img
-                  className="header__logo"
-                  src="img/logo.svg"
-                  alt="6 cities logo"
-                  width="81"
-                  height="41"
-                />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
@@ -103,9 +93,9 @@ function LoginPage() {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
-                <span>Amsterdam</span>
-              </a>
+              <Link className="locations__item-link" to={routes.main.create()} onClick={() => dispatch(changeCity(city))}>
+                <span>{city.title}</span>
+              </Link>
             </div>
           </section>
         </div>

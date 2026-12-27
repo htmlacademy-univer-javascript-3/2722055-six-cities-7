@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Header from './components/header/header';
 import Spinner from './components/spinner';
 import { AuthorizationStatus } from './consts';
 import MainPage from './pages/main-page';
@@ -23,9 +24,14 @@ function App() {
 
   if (hasOffersLoadingError) {
     return (
-      <main className="page__main container">
-        <p role="alert">Could not load offers. Please try again later.</p>
-      </main>
+      <BrowserRouter>
+        <div className="page">
+          <Header />
+          <main className="page__main container">
+            <p role="alert">Could not load offers. Please try again later.</p>
+          </main>
+        </div>
+      </BrowserRouter>
     );
   }
 
@@ -47,7 +53,7 @@ function App() {
         />
         <Route path={routes.offer.mask} element={<OfferPage />} />
         <Route path={routes.notFound.mask} element={<NotFoundPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={<Navigate to={routes.notFound.create()} replace />} />
       </Routes>
     </BrowserRouter>
   );

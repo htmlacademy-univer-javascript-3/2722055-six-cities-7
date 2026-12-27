@@ -21,7 +21,7 @@ function OfferList({ offers, isNear, setActiveOfferId }: OfferListType) {
       {offers.map((offer) => (
         <OfferCard
           offer={offer}
-          isNear
+          isNear={isNear}
           key={offer.id}
           setActiveOfferId={setActiveOfferId}
         />

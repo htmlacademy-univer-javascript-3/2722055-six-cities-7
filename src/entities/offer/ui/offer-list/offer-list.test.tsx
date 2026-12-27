@@ -22,6 +22,7 @@ describe('Отрисовка списка предложений', () => {
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.getByRole('heading', { name: offer.title })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: nearbyOffer.title })).toBeInTheDocument();
+    screen.getAllByRole('article').forEach((card) => expect(card).toHaveClass('cities__card'));
   });
 
   it('Отображает пустой список без карточек', () => {
@@ -33,5 +34,6 @@ describe('Отрисовка списка предложений', () => {
   it('Отображает вариант списка соседних предложений', () => {
     const { container } = renderWithProviders(<OfferList offers={[offer]} isNear />);
     expect(container.querySelector('.near-places__list')).toBeInTheDocument();
+    expect(screen.getByRole('article')).toHaveClass('near-places__card');
   });
 });

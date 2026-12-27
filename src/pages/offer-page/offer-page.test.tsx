@@ -9,8 +9,8 @@ import type { OfferPageData, Point } from '../../types';
 import OfferPage from './offer-page';
 
 vi.mock('../../entities/map/ui', () => {
-  function MapStub({ points }: { points: (Point & { id: string })[] }) {
-    return <div data-testid="map" data-points={points.map((point) => point.id).join(',')} />;
+  function MapStub({ points, activeOfferId }: { points: (Point & { id: string })[]; activeOfferId?: string }) {
+    return <div data-testid="map" data-points={points.map((point) => point.id).join(',')} data-active={activeOfferId} />;
   }
   return { default: MapStub };
 });
@@ -41,6 +41,40 @@ describe('Страница предложения', () => {
       </Routes>, environment, `/offer/${offer.id}`,
     );
   }
+
+  it('Показывает первые шесть фотографий и первые три соседних предложения на карте и в списке', async () => {
+    const images = Array.from({ length: 8 }, (_, index) => `/img/photo-${index}.jpg`);
+    const nearbyOffers = Array.from({ length: 5 }, (_, index) => ({ ...nearbyOffer, id: `nearby-${index}`, title: `Соседнее предложение ${index}` }));
+    mockOffer(offer.id, { ...offerPageData, offer: { ...offerDetails, images }, nearbyOffers });
+    renderPage();
+    await screen.findByRole('heading', { name: offer.title });
+    expect(screen.getAllByRole('img', { name: offer.title }).map((image) => image.getAttribute('src'))).toEqual(images.slice(0, 6));
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+    expect(screen.queryByText(nearbyOffers[3].title)).not.toBeInTheDocument();
+    const map = screen.getByTestId('map');
+    expect(map).toHaveAttribute('data-points', [offer.id, ...nearbyOffers.slice(0, 3).map((item) => item.id)].join(','));
+    expect(map).toHaveAttribute('data-active', offer.id);
+    await userEvent.hover(screen.getAllByRole('article')[1]);
+    expect(map).toHaveAttribute('data-active', offer.id);
+    await userEvent.unhover(screen.getAllByRole('article')[1]);
+    expect(map).toHaveAttribute('data-active', offer.id);
+  });
+
+  it.each([{ bedrooms: 1, maxAdults: 1, bedroomLabel: '1 Bedroom', adultLabel: 'Max 1 adult' }, { bedrooms: 3, maxAdults: 4, bedroomLabel: '3 Bedrooms', adultLabel: 'Max 4 adults' }])('Согласует названия для $bedrooms спален и $maxAdults гостей', async ({ bedrooms, maxAdults, bedroomLabel, adultLabel }) => {
+    mockOffer(offer.id, { ...offerPageData, offer: { ...offerDetails, bedrooms, maxAdults } });
+    renderPage();
+    await screen.findByRole('heading', { name: offer.title });
+    expect(screen.getByText(bedroomLabel)).toBeInTheDocument();
+    expect(screen.getByText(adultLabel)).toBeInTheDocument();
+  });
+
+  it.each([{ rating: 3.1, width: '60%' }, { rating: 4.5, width: '100%' }])('Округляет звёзды для рейтинга $rating и сохраняет точную оценку', async ({ rating, width }) => {
+    mockOffer(offer.id, { ...offerPageData, offer: { ...offerDetails, rating } });
+    const { container } = renderPage();
+    await screen.findByRole('heading', { name: offer.title });
+    expect(container.querySelector('.offer__stars > span')).toHaveStyle({ width });
+    expect(container.querySelector('.offer__rating-value')).toHaveTextContent(String(rating));
+  });
 
   it('Загружает сведения, соседние предложения и отзывы, показывая спиннер до ответа', async () => {
     mockOffer();

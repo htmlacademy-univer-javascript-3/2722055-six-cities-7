@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import classNames from 'classnames';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import BookmarkButton from '../../components/bookmark-button';
+import Header from '../../components/header/header';
 import Spinner from '../../components/spinner';
-import UserNav from '../../components/user-nav';
 import { AuthorizationStatus } from '../../consts';
 import { OfferList, OfferReviewForm } from '../../entities/offer';
 import ReviewList from '../../entities/review/ui/review-list';
@@ -42,37 +42,27 @@ function OfferPage() {
   }
 
   if (page.status === 'error' || !page.data) {
-    return <p role="alert">Could not load offer. Please try again later.</p>;
+    return (
+      <div className="page">
+        <Header />
+        <main className="page__main container">
+          <p role="alert">Could not load offer. Please try again later.</p>
+        </main>
+      </div>
+    );
   }
 
   const { offer, nearbyOffers, reviews } = page.data;
 
   return (
     <div className="page">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={routes.main.create()}>
-                <img
-                  className="header__logo"
-                  src="img/logo.svg"
-                  alt="6 cities logo"
-                  width="81"
-                  height="41"
-                />
-              </Link>
-            </div>
-            <UserNav />
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.map((image) => (
+              {offer.images.slice(0, 6).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -94,7 +84,7 @@ function OfferPage() {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: `${offer.rating * 20}%` }}></span>
+                  <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">{offer.rating}</span>
@@ -104,10 +94,10 @@ function OfferPage() {
                   {offer.type.charAt(0).toUpperCase() + offer.type.slice(1)}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offer.bedrooms} Bedrooms
+                  {offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {offer.maxAdults} adults
+                  Max {offer.maxAdults} {offer.maxAdults === 1 ? 'adult' : 'adults'}
                 </li>
               </ul>
               <div className="offer__price">
@@ -154,7 +144,7 @@ function OfferPage() {
               </section>
             </div>
             <section className="offer__map map">
-              {city && <Map city={city} points={points} />}
+              {city && <Map city={city} points={points} activeOfferId={offer.id} />}
             </section>
           </div>
         </section>
@@ -163,7 +153,7 @@ function OfferPage() {
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <OfferList offers={nearbyOffers} isNear />
+            <OfferList offers={nearbyOffers.slice(0, 3)} isNear />
           </section>
         </div>
       </main>

@@ -14,7 +14,7 @@ export const selectOfferCity = createSelector([selectOffer], (offer): City | nul
 } : null);
 
 export const selectOfferPoints = createSelector([selectOffer, selectNearbyOffers], (offer, nearbyOffers) =>
-  offer ? [offer, ...(nearbyOffers ?? [])].map((item) => ({
+  offer ? [offer, ...(nearbyOffers ?? []).slice(0, 3)].map((item) => ({
     id: item.id,
     title: item.title,
     lat: item.location.latitude,
