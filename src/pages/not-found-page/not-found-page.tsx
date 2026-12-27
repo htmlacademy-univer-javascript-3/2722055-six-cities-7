@@ -1,9 +1,11 @@
 import { NavLink } from 'react-router-dom';
+import Header from '../../components/header/header';
 import './not-found.css';
 
 function NotFoundPage() {
   return (
     <div className="page">
+      <Header />
       <main className="page__main page__main--not-found">
         <section className="not-found">
           <h1>404 Not Found</h1>

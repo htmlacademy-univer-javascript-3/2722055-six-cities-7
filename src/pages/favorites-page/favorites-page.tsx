@@ -1,7 +1,8 @@
+import classNames from 'classnames';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import Header from '../../components/header/header';
 import Spinner from '../../components/spinner';
-import UserNav from '../../components/user-nav';
 import { FavoriteList } from '../../entities/favorite';
 import { routes } from '../../routes/config/routes';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -21,37 +22,24 @@ function FavoritesPage() {
   if (status === 'idle' || status === 'loading') {
     return <Spinner />;
   }
+  const isEmpty = status === 'loaded' && cities.length === 0;
 
   return (
-    <div className="page">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={routes.main.create()}>
-                <img
-                  className="header__logo"
-                  src="img/logo.svg"
-                  alt="6 cities logo"
-                  width="81"
-                  height="41"
-                />
-              </Link>
-            </div>
-            <UserNav />
-          </div>
-        </div>
-      </header>
+    <div className={classNames('page', { 'page--favorites-empty': isEmpty })}>
+      <Header />
 
-      <main className="page__main page__main--favorites">
+      <main className={classNames('page__main', 'page__main--favorites', { 'page__main--favorites-empty': isEmpty })}>
         <div className="page__favorites-container container">
-          <section className="favorites">
-            <h1 className="favorites__title">Saved listing</h1>
+          <section className={classNames('favorites', { 'favorites--empty': isEmpty })}>
+            <h1 className={isEmpty ? 'visually-hidden' : 'favorites__title'}>{isEmpty ? 'Favorites (empty)' : 'Saved listing'}</h1>
             {status === 'error' && (
               <p role="alert">Could not load favorites. Please try again later.</p>
             )}
-            {status !== 'error' && cities.length === 0 && (
-              <p className="favorites__empty">Nothing yet saved</p>
+            {isEmpty && (
+              <div className="favorites__status-wrapper">
+                <b className="favorites__status">Nothing yet saved</b>
+                <p className="favorites__status-description">Save properties to narrow down search or plan your future trips.</p>
+              </div>
             )}
             {status !== 'error' && cities.length > 0 && (
               <FavoriteList cities={cities} grouped={grouped} />

@@ -75,6 +75,7 @@ describe('Маршрутизация приложения', () => {
   it.each(['/404', '/unknown-page', '/offer'])('Отображает страницу 404 по маршруту %s', (path) => {
     renderAt(path);
     expect(screen.getByRole('heading', { name: '404 Not Found' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/404');
   });
 
   it('Ожидает проверки авторизации перед отображением защищённой страницы', () => {

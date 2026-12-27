@@ -40,9 +40,12 @@ describe('Страница избранного', () => {
 
   it('Показывает сообщение об отсутствии избранных предложений', async () => {
     environment.adapter.onGet('/favorite').reply(200, []);
-    renderWithApi(<FavoritesPage />, environment, '/favorites');
+    const { container } = renderWithApi(<FavoritesPage />, environment, '/favorites');
     expect(await screen.findByText('Nothing yet saved')).toBeInTheDocument();
     expect(screen.queryAllByRole('article')).toHaveLength(0);
+    expect(container.querySelector('.page--favorites-empty')).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveClass('page__main--favorites-empty');
+    expect(screen.getByText('Save properties to narrow down search or plan your future trips.')).toBeInTheDocument();
   });
 
   it('Показывает сообщение при ошибке загрузки', async () => {

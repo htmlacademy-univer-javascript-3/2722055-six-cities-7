@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { offer, offerPageData, review } from '../../../../test-utils/fixtures';
 import { createApiStore, pendingResponse, renderWithApi } from '../../../../test-utils/integration';
@@ -22,6 +22,22 @@ describe('Взаимодействие с формой отзыва', () => {
     await userEvent.click(screen.getByTitle('perfect'));
     await userEvent.type(screen.getByLabelText('Your review'), `  ${review.comment}  `);
   }
+
+  it.each([{ length: 49, valid: false }, { length: 50, valid: true }, { length: 300, valid: true }, { length: 301, valid: false }])('Проверяет границу длины отзыва: $length символов', async ({ length, valid }) => {
+    environment.adapter.onPost(`/comments/${offer.id}`).reply(200, { ...review, id: 'new-review' });
+    const { container } = renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    await userEvent.click(screen.getByTitle('perfect'));
+    fireEvent.change(screen.getByLabelText('Your review'), { target: { value: 'a'.repeat(length) } });
+    if (!valid) {
+      expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
+      fireEvent.submit(container.querySelector('form')!);
+      expect(environment.adapter.history.post).toHaveLength(0);
+    } else {
+      expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+      expect(JSON.parse(environment.adapter.history.post[0].data as string)).toEqual({ comment: 'a'.repeat(length), rating: 5 });
+    }
+  });
 
   it('Разрешает отправку только с оценкой и как минимум 50 символами без крайних пробелов', async () => {
     renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);

@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import classNames from 'classnames';
-import { Link } from 'react-router-dom';
 import EmptyOffers from '../../components/empty-offers';
-import UserNav from '../../components/user-nav';
+import Header from '../../components/header/header';
 import type { City } from '../../types';
 import CityList from '../../entities/city/ui/city-list';
 import { OfferList, SortingOptions } from '../../entities/offer';
@@ -12,7 +11,6 @@ import Map from '../../entities/map/ui/map';
 import { CITIES } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { changeCity } from '../../store/action';
-import { routes } from '../../routes/config/routes';
 import { selectCity, selectCityOffers } from '../../store/offers/selectors';
 
 function MainPage() {
@@ -37,24 +35,7 @@ function MainPage() {
 
   return (
     <div className="page page--gray page--main">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link header__logo-link--active" to={routes.main.create()}>
-                <img
-                  className="header__logo"
-                  src="img/logo.svg"
-                  alt="6 cities logo"
-                  width="81"
-                  height="41"
-                />
-              </Link>
-            </div>
-            <UserNav />
-          </div>
-        </div>
-      </header>
+      <Header isMain />
 
       <main
         className={classNames('page__main', 'page__main--index', {
@@ -84,7 +65,9 @@ function MainPage() {
                 <OfferList offers={offers} setActiveOfferId={setActiveOfferId} />
               </section>
               <div className="cities__right-section">
-                <Map city={city} points={points} activeOfferId={activeOfferId} />
+                <section className="cities__map map" aria-label="Offers on the map">
+                  <Map city={city} points={points} activeOfferId={activeOfferId} />
+                </section>
               </div>
             </div>
           )}

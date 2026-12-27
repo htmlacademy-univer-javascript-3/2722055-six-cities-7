@@ -6,6 +6,11 @@ import { renderWithProviders } from '../../../../test-utils/render';
 import OfferCard from './offer-card';
 
 describe('Отрисовка карточки предложения', () => {
+  it.each([{ rating: 3.1, width: '60%' }, { rating: 4.5, width: '100%' }])('Округляет рейтинг $rating до целых звёзд', ({ rating, width }) => {
+    const { container } = renderWithProviders(<OfferCard offer={{ ...offer, rating }} />);
+    expect(container.querySelector('.place-card__stars > span')).toHaveStyle({ width });
+  });
+
   it('Передаёт идентификатор при наведении и сбрасывает его при уходе курсора', async () => {
     const onHover = vi.fn();
     renderWithProviders(<OfferCard offer={offer} setActiveOfferId={onHover} />);

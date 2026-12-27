@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
+import { CITIES } from '../../consts';
 import { user } from '../../test-utils/fixtures';
 import { createApiStore, pendingResponse, renderWithApi } from '../../test-utils/integration';
 import LoginPage from './login-page';
@@ -14,6 +15,7 @@ describe('Взаимодействие с формой входа', () => {
   afterEach(() => {
     environment.adapter.restore();
     localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   function renderPage() {
@@ -37,11 +39,23 @@ describe('Взаимодействие с формой входа', () => {
     await waitFor(() => expect(environment.store.getState().favorites.status).toBe('loaded'));
   });
 
-  it('Не отправляет пароль из пробелов и показывает сообщение', async () => {
+  it.each(['   ', 'password', '123456', 'abc!@#', '123 !'])('Не отправляет невалидный пароль «%s» и показывает сообщение', async (password) => {
     renderPage();
-    await fillForm('   ');
+    await fillForm(password);
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Password must contain a non-space character.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Password must contain at least one letter and one digit.');
+    expect(environment.adapter.history.post).toHaveLength(0);
+  });
+
+  it.each(CITIES)('Выбирает случайный город $title и открывает его предложения', async (city) => {
+    vi.spyOn(Math, 'random').mockReturnValue((CITIES.indexOf(city) + 0.5) / CITIES.length);
+    renderPage();
+    const link = screen.getByRole('link', { name: city.title });
+    await userEvent.type(screen.getByLabelText('E-mail'), 'guest@example.com');
+    expect(link).toBeInTheDocument();
+    await userEvent.click(link);
+    expect(screen.getByRole('heading', { name: 'Главная страница' })).toBeInTheDocument();
+    expect(environment.store.getState().offers.city).toEqual(city);
     expect(environment.adapter.history.post).toHaveLength(0);
   });
 

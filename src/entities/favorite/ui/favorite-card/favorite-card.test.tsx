@@ -6,6 +6,11 @@ import { renderWithProviders } from '../../../../test-utils/render';
 import FavoriteCard from './favorite-card';
 
 describe('Отрисовка карточки избранного предложения', () => {
+  it.each([{ rating: 3.1, width: '60%' }, { rating: 4.5, width: '100%' }])('Округляет рейтинг $rating до целых звёзд', ({ rating, width }) => {
+    const { container } = renderWithProviders(<FavoriteCard offer={{ ...favoriteOffer, rating }} />);
+    expect(container.querySelector('.place-card__stars > span')).toHaveStyle({ width });
+  });
+
   it.each([0, 1])('Открывает предложение по ссылке с индексом %s', async (index) => {
     renderWithProviders(<Routes><Route path="/" element={<FavoriteCard offer={favoriteOffer} />} /><Route path="/offer/:id" element={<h1>Страница предложения</h1>} /></Routes>);
     await userEvent.click(screen.getAllByRole('link', { name: favoriteOffer.title })[index]);

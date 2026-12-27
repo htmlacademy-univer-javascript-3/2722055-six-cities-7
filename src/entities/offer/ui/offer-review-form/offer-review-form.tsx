@@ -15,7 +15,7 @@ function OfferReviewForm({ offerId }: { offerId: string }) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const comment = reviewText.trim();
-    if (isSubmitting || rating === 0 || comment.length < 50) {
+    if (isSubmitting || rating === 0 || comment.length < 50 || comment.length > 300) {
       return;
     }
     setIsSubmitting(true);
@@ -76,12 +76,12 @@ function OfferReviewForm({ offerId }: { offerId: string }) {
           To submit review please make sure to set
           <span className="reviews__star">rating</span> and describe your stay
           with at least
-          <b className="reviews__text-amount">50 characters</b>.
+          <b className="reviews__text-amount">50 characters</b>, but no more than 300 characters.
         </p>
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={isSubmitting || rating === 0 || reviewText.trim().length < 50}
+          disabled={isSubmitting || rating === 0 || reviewText.trim().length < 50 || reviewText.trim().length > 300}
         >
           Submit
         </button>

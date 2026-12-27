@@ -30,6 +30,7 @@ describe('Главная страница', () => {
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.queryByText('Cologne apartment')).not.toBeInTheDocument();
     expect(screen.getByTestId('map')).toHaveAttribute('data-points', `${offer.id},${nearbyOffer.id}`);
+    expect(screen.getByRole('region', { name: 'Offers on the map' })).toHaveClass('cities__map', 'map');
   });
 
   it('Меняет город, заголовок, карточки и точки карты при нажатии на город', async () => {
