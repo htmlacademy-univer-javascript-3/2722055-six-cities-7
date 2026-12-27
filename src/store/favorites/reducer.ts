@@ -12,7 +12,7 @@ type FavoritesState = {
   revision: number;
 };
 
-const initialState: FavoritesState = {
+const INITIAL_STATE: FavoritesState = {
   offers: [],
   status: 'idle',
   requestId: null,
@@ -20,11 +20,11 @@ const initialState: FavoritesState = {
   revision: 0,
 };
 
-export const favoritesReducer = createReducer(initialState, (builder) => {
+export const favoritesReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(requireAuthorization, (_state, action) => {
       if (action.payload !== AuthorizationStatus.Auth) {
-        return initialState;
+        return INITIAL_STATE;
       }
     })
     .addCase(fetchFavoritesAction.pending, (state, action) => {

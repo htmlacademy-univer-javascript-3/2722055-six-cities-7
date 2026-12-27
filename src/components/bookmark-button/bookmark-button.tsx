@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { useNavigate } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { routes } from '../../routes/config/routes';
+import { ROUTES } from '../../routes/config';
 import { changeFavoriteAction } from '../../store/api-actions';
 import { selectFavoriteOffers, selectFavoritePendingIds, selectFavoritesStatus } from '../../store/favorites/selectors';
 import { selectAuthorizationStatus } from '../../store/user/selectors';
@@ -28,14 +28,14 @@ function BookmarkButton({ offerId, isFavorite, isOffer = false }: BookmarkButton
 
   const handleClick = () => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
-      navigate(routes.login.create());
+      navigate(ROUTES.login.create());
       return;
     }
     setHasError(false);
     dispatch(changeFavoriteAction({ offerId, isFavorite: !isBookmarked })).then((result) => {
       if (changeFavoriteAction.rejected.match(result)) {
         if (result.payload === 'unauthorized') {
-          navigate(routes.login.create());
+          navigate(ROUTES.login.create());
         } else {
           setHasError(true);
         }

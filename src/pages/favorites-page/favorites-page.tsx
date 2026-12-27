@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 import Header from '../../components/header/header';
 import Spinner from '../../components/spinner';
 import { FavoriteList } from '../../entities/favorite';
-import { routes } from '../../routes/config/routes';
+import { ROUTES } from '../../routes/config';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { fetchFavoritesAction } from '../../store/api-actions';
 import { selectFavoriteCities, selectFavoriteGroups, selectFavoritesStatus } from '../../store/favorites/selectors';
 
 function FavoritesPage() {
-  const grouped = useAppSelector(selectFavoriteGroups);
+  const groups = useAppSelector(selectFavoriteGroups);
   const cities = useAppSelector(selectFavoriteCities);
   const status = useAppSelector(selectFavoritesStatus);
   const dispatch = useAppDispatch();
@@ -42,13 +42,13 @@ function FavoritesPage() {
               </div>
             )}
             {status !== 'error' && cities.length > 0 && (
-              <FavoriteList cities={cities} grouped={grouped} />
+              <FavoriteList cities={cities} groups={groups} />
             )}
           </section>
         </div>
       </main>
       <footer className="footer container">
-        <Link className="footer__logo-link" to={routes.main.create()}>
+        <Link className="footer__logo-link" to={ROUTES.main.create()}>
           <img
             className="footer__logo"
             src="img/logo.svg"

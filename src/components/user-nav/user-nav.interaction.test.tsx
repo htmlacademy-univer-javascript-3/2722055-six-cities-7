@@ -2,8 +2,8 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
-import { favoriteOffer, user } from '../../test-utils/fixtures';
-import { createApiStore, pendingResponse, renderWithApi } from '../../test-utils/integration';
+import { FAVORITE_OFFER, USER } from '../../test-utils/fixtures';
+import { createApiStore, createPendingResponse, renderWithApi } from '../../test-utils/integration';
 import { makeState } from '../../test-utils/state';
 import UserNav from './user-nav';
 
@@ -11,8 +11,8 @@ describe('Взаимодействие с навигацией пользова�
   let environment: ReturnType<typeof createApiStore>;
   beforeEach(() => {
     localStorage.clear();
-    const state = makeState({ user: { authorizationStatus: AuthorizationStatus.Auth, user } });
-    state.favorites = { ...state.favorites, offers: [favoriteOffer], status: 'loaded' };
+    const state = makeState({ user: { authorizationStatus: AuthorizationStatus.Auth, user: USER } });
+    state.favorites = { ...state.favorites, offers: [FAVORITE_OFFER], status: 'loaded' };
     environment = createApiStore(state);
   });
   afterEach(() => {
@@ -30,7 +30,7 @@ describe('Взаимодействие с навигацией пользова�
 
   it('Открывает избранное по ссылке профиля', async () => {
     renderWithApi(<Routes><Route path="/" element={<UserNav />} /><Route path="/favorites" element={<h1>Избранное</h1>} /></Routes>, environment);
-    await userEvent.click(screen.getByRole('link', { name: new RegExp(user.email) }));
+    await userEvent.click(screen.getByRole('link', { name: new RegExp(USER.email) }));
     expect(screen.getByRole('heading', { name: 'Избранное' })).toBeInTheDocument();
   });
 
@@ -45,7 +45,7 @@ describe('Взаимодействие с навигацией пользова�
   });
 
   it('Блокирует кнопку выхода до получения ответа', async () => {
-    const pending = pendingResponse();
+    const pending = createPendingResponse();
     environment.adapter.onDelete('/logout').reply(() => pending.response);
     renderWithApi(<UserNav />, environment);
     const button = screen.getByRole('button', { name: 'Sign out' });
@@ -66,7 +66,7 @@ describe('Взаимодействие с навигацией пользова�
     renderWithApi(<UserNav />, environment);
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not sign out');
-    expect(screen.getByText(user.email)).toBeInTheDocument();
+    expect(screen.getByText(USER.email)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await screen.findByRole('link', { name: 'Sign in' });

@@ -1,11 +1,21 @@
 const AUTH_TOKEN_KEY = 'six-cities-token';
 
-export const getToken = (): string => localStorage.getItem(AUTH_TOKEN_KEY) ?? '';
+export const getToken = (): string => {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
 
 export const saveToken = (token: string): void => {
   localStorage.setItem(AUTH_TOKEN_KEY, token);
 };
 
 export const dropToken = (): void => {
-  localStorage.removeItem(AUTH_TOKEN_KEY);
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // Недоступное хранилище не должно прерывать завершение сеанса.
+  }
 };

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
-import { user } from '../../test-utils/fixtures';
+import { USER } from '../../test-utils/fixtures';
 import { createApiStore, renderWithApi } from '../../test-utils/integration';
 import { renderWithProviders } from '../../test-utils/render';
 import { makeState } from '../../test-utils/state';
@@ -17,8 +17,8 @@ describe('Шапка страницы', () => {
   });
 
   it('Показывает авторизованному пользователю email и кнопку выхода', () => {
-    renderWithProviders(<Header />, makeState({ user: { authorizationStatus: AuthorizationStatus.Auth, user } }));
-    expect(screen.getByRole('link', { name: new RegExp(user.email) })).toHaveAttribute('href', '/favorites');
+    renderWithProviders(<Header />, makeState({ user: { authorizationStatus: AuthorizationStatus.Auth, user: USER } }));
+    expect(screen.getByRole('link', { name: new RegExp(USER.email) })).toHaveAttribute('href', '/favorites');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
 

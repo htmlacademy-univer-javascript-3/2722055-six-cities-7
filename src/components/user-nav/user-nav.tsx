@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { routes } from '../../routes/config/routes';
+import { ROUTES } from '../../routes/config';
 import { logoutAction } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectUser } from '../../store/user/selectors';
 import { selectFavoriteCount } from '../../store/favorites/selectors';
@@ -32,7 +32,7 @@ function UserNav() {
             <li className="header__nav-item user">
               <Link
                 className="header__nav-link header__nav-link--profile"
-                to={routes.favorites.create()}
+                to={ROUTES.favorites.create()}
               >
                 <div
                   className="header__avatar-wrapper user__avatar-wrapper"
@@ -58,7 +58,7 @@ function UserNav() {
           <li className="header__nav-item user">
             <Link
               className="header__nav-link header__nav-link--profile"
-              to={routes.login.create()}
+              to={ROUTES.login.create()}
             >
               <div className="header__avatar-wrapper user__avatar-wrapper"></div>
               <span className="header__login">Sign in</span>

@@ -11,14 +11,14 @@ type OffersState = {
   hasOffersLoadingError: boolean;
 };
 
-const initialState: OffersState = {
+const INITIAL_STATE: OffersState = {
   city: CITIES[0],
   offers: [],
   isOffersLoading: true,
   hasOffersLoadingError: false,
 };
 
-export const offersReducer = createReducer(initialState, (builder) => {
+export const offersReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;

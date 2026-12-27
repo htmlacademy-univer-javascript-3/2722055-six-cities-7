@@ -9,14 +9,14 @@ import { reducer } from '../store/reducer';
 import { useAppDispatch, useAppSelector } from './index';
 
 describe('Типизированные хуки Redux', () => {
-  function setup() {
+  function createStoreWrapper() {
     const store = configureStore({ reducer });
     const wrapper = ({ children }: { children?: ReactNode }) => <Provider store={store}>{children}</Provider>;
     return { store, wrapper };
   }
 
   it('Возвращает dispatch текущего хранилища и отправляет действие', () => {
-    const { store, wrapper } = setup();
+    const { store, wrapper } = createStoreWrapper();
     const { result } = renderHook(() => useAppDispatch(), { wrapper });
     expect(result.current).toBe(store.dispatch);
     act(() => {
@@ -26,7 +26,7 @@ describe('Типизированные хуки Redux', () => {
   });
 
   it('Возвращает выбранные данные и реагирует на изменение состояния', () => {
-    const { store, wrapper } = setup();
+    const { store, wrapper } = createStoreWrapper();
     const { result } = renderHook(() => useAppSelector(selectCity), { wrapper });
     expect(result.current).toEqual(CITIES[0]);
     act(() => {

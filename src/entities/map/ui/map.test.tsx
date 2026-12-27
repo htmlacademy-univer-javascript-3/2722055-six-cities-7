@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { Map as LeafletMap, Marker } from 'leaflet';
 import { CITIES } from '../../../consts';
 import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../consts';
@@ -6,10 +7,17 @@ import Map from './map';
 
 describe('Компонент карты', () => {
   const points = [
-    { id: 'one', title: 'Первое предложение', lat: 48.85, lng: 2.35 },
-    { id: 'two', title: 'Второе предложение', lat: 48.86, lng: 2.36 },
+    { id: 'one', title: 'Первое предложение', latitude: 48.85, longitude: 2.35 },
+    { id: 'two', title: 'Второе предложение', latitude: 48.86, longitude: 2.36 },
   ];
   afterEach(() => vi.restoreAllMocks());
+
+  it('Создаёт и удаляет карту без ошибок при повторном запуске эффектов в StrictMode', () => {
+    const { container, unmount } = render(<StrictMode><Map city={CITIES[0]} points={points} activeOfferId="one" /></StrictMode>);
+    expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(2);
+    expect(container.querySelector('.leaflet-marker-icon')).toHaveAttribute('src', URL_MARKER_CURRENT);
+    expect(() => unmount()).not.toThrow();
+  });
 
   it('Создаёт маркеры и меняет только иконки при выборе предложения', () => {
     const { container, rerender } = render(<Map city={CITIES[0]} points={points} />);
@@ -30,9 +38,9 @@ describe('Компонент карты', () => {
   it('Обновляет маркеры и центр при изменении города и предложений', () => {
     const { container, rerender } = render(<Map city={CITIES[0]} points={points} />);
     const setView = vi.spyOn(LeafletMap.prototype, 'setView');
-    rerender(<Map city={CITIES[3]} points={[{ ...points[0], lat: 52.36, lng: 4.9 }]} />);
+    rerender(<Map city={CITIES[3]} points={[{ ...points[0], latitude: 52.36, longitude: 4.9 }]} />);
     expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(1);
-    expect(setView).toHaveBeenCalledWith({ lat: CITIES[3].lat, lng: CITIES[3].lng }, CITIES[3].zoom);
+    expect(setView).toHaveBeenCalledWith({ lat: CITIES[3].latitude, lng: CITIES[3].longitude }, CITIES[3].zoom);
   });
 
   it('Удаляет карту при размонтировании', () => {

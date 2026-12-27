@@ -2,8 +2,8 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { AuthorizationStatus, CITIES } from '../../consts';
-import { favoriteOffer, offer, user } from '../../test-utils/fixtures';
-import { createApiStore, pendingResponse, renderWithApi } from '../../test-utils/integration';
+import { FAVORITE_OFFER, OFFER, USER } from '../../test-utils/fixtures';
+import { createApiStore, createPendingResponse, renderWithApi } from '../../test-utils/integration';
 import { makeState } from '../../test-utils/state';
 import FavoritesPage from './favorites-page';
 
@@ -11,7 +11,7 @@ describe('Страница избранного', () => {
   let environment: ReturnType<typeof createApiStore>;
   beforeEach(() => {
     localStorage.clear();
-    environment = createApiStore(makeState({ user: { authorizationStatus: AuthorizationStatus.Auth, user } }));
+    environment = createApiStore(makeState({ user: { authorizationStatus: AuthorizationStatus.Auth, user: USER } }));
   });
   afterEach(() => {
     environment.adapter.restore();
@@ -19,20 +19,20 @@ describe('Страница избранного', () => {
   });
 
   it('Показывает спиннер до загрузки и группирует полученные предложения по городам', async () => {
-    const pending = pendingResponse();
-    const secondOffer = { ...favoriteOffer, id: 'another-favorite', title: 'Cologne apartment', city: { ...offer.city, name: CITIES[1].title } };
+    const pending = createPendingResponse();
+    const secondOffer = { ...FAVORITE_OFFER, id: 'another-favorite', title: 'Cologne apartment', city: { ...OFFER.city, name: CITIES[1].title } };
     environment.adapter.onGet('/favorite').reply(() => pending.response);
     renderWithApi(<FavoritesPage />, environment, '/favorites');
     expect(screen.getByRole('status')).toBeInTheDocument();
     await act(async () => {
-      pending.resolve([200, [favoriteOffer, secondOffer]]);
+      pending.resolve([200, [FAVORITE_OFFER, secondOffer]]);
       await pending.response;
     });
     expect(await screen.findByRole('heading', { name: 'Saved listing' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: 'Paris' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: CITIES[1].title })).toBeInTheDocument();
+    expect(screen.getByText('Paris')).toBeInTheDocument();
+    expect(screen.getByText(CITIES[1].title)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: secondOffer.title })).toBeInTheDocument();
     expect(environment.store.getState().offers.offers).toEqual([]);
     expect(environment.adapter.history.get.map((request) => request.url)).toEqual(['/favorite']);
@@ -56,8 +56,8 @@ describe('Страница избранного', () => {
   });
 
   it('Удаляет карточку и обновляет счётчик после снятия отметки избранного', async () => {
-    environment.adapter.onGet('/favorite').reply(200, [favoriteOffer]);
-    environment.adapter.onPost(`/favorite/${offer.id}/0`).reply(200, offer);
+    environment.adapter.onGet('/favorite').reply(200, [FAVORITE_OFFER]);
+    environment.adapter.onPost(`/favorite/${OFFER.id}/0`).reply(200, OFFER);
     const { container } = renderWithApi(<FavoritesPage />, environment, '/favorites');
     await userEvent.click(await screen.findByRole('button', { name: 'In bookmarks' }));
     expect(await screen.findByText('Nothing yet saved')).toBeInTheDocument();

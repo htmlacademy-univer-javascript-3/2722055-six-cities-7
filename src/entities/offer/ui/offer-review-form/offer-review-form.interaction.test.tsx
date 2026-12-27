@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { offer, offerPageData, review } from '../../../../test-utils/fixtures';
-import { createApiStore, pendingResponse, renderWithApi } from '../../../../test-utils/integration';
+import { OFFER, OFFER_PAGE_DATA, REVIEW } from '../../../../test-utils/fixtures';
+import { createApiStore, createPendingResponse, renderWithApi } from '../../../../test-utils/integration';
 import { makeState } from '../../../../test-utils/state';
 import OfferReviewForm from './offer-review-form';
 
@@ -10,7 +10,7 @@ describe('Взаимодействие с формой отзыва', () => {
   beforeEach(() => {
     localStorage.clear();
     const state = makeState();
-    state.offer = { id: offer.id, requestId: null, status: 'loaded', data: offerPageData };
+    state.offer = { id: OFFER.id, requestId: null, status: 'loaded', data: OFFER_PAGE_DATA };
     environment = createApiStore(state);
   });
   afterEach(() => {
@@ -20,12 +20,12 @@ describe('Взаимодействие с формой отзыва', () => {
 
   async function fillForm() {
     await userEvent.click(screen.getByTitle('perfect'));
-    await userEvent.type(screen.getByLabelText('Your review'), `  ${review.comment}  `);
+    await userEvent.type(screen.getByLabelText('Your review'), `  ${REVIEW.comment}  `);
   }
 
   it.each([{ length: 49, valid: false }, { length: 50, valid: true }, { length: 300, valid: true }, { length: 301, valid: false }])('Проверяет границу длины отзыва: $length символов', async ({ length, valid }) => {
-    environment.adapter.onPost(`/comments/${offer.id}`).reply(200, { ...review, id: 'new-review' });
-    const { container } = renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    environment.adapter.onPost(`/comments/${OFFER.id}`).reply(200, { ...REVIEW, id: 'new-review' });
+    const { container } = renderWithApi(<OfferReviewForm offerId={OFFER.id} />, environment);
     await userEvent.click(screen.getByTitle('perfect'));
     fireEvent.change(screen.getByLabelText('Your review'), { target: { value: 'a'.repeat(length) } });
     if (!valid) {
@@ -40,7 +40,7 @@ describe('Взаимодействие с формой отзыва', () => {
   });
 
   it('Разрешает отправку только с оценкой и как минимум 50 символами без крайних пробелов', async () => {
-    renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    renderWithApi(<OfferReviewForm offerId={OFFER.id} />, environment);
     const button = screen.getByRole('button', { name: 'Submit' });
     const textarea = screen.getByLabelText('Your review');
     await userEvent.type(textarea, 'a'.repeat(50));
@@ -55,7 +55,7 @@ describe('Взаимодействие с формой отзыва', () => {
   });
 
   it('Переключает оценку, оставляя выбранным только один вариант', async () => {
-    const { container } = renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    const { container } = renderWithApi(<OfferReviewForm offerId={OFFER.id} />, environment);
     await userEvent.click(screen.getByTitle('perfect'));
     expect(container.querySelector('[id="5-stars"]')).toBeChecked();
     await userEvent.click(screen.getByTitle('good'));
@@ -65,12 +65,12 @@ describe('Взаимодействие с формой отзыва', () => {
   });
 
   it('Отправляет оценку и обрезанный текст, добавляет отзыв в хранилище и очищает форму', async () => {
-    const newReview = { ...review, id: 'new-review' };
-    environment.adapter.onPost(`/comments/${offer.id}`).reply(200, newReview);
-    renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    const newReview = { ...REVIEW, id: 'new-review' };
+    environment.adapter.onPost(`/comments/${OFFER.id}`).reply(200, newReview);
+    renderWithApi(<OfferReviewForm offerId={OFFER.id} />, environment);
     await fillForm();
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    expect(JSON.parse(environment.adapter.history.post[0].data as string)).toEqual({ comment: review.comment, rating: 5 });
+    expect(JSON.parse(environment.adapter.history.post[0].data as string)).toEqual({ comment: REVIEW.comment, rating: 5 });
     expect(environment.store.getState().offer.data?.reviews[0]).toEqual(newReview);
     expect(screen.getByLabelText('Your review')).toHaveValue('');
     screen.getAllByRole('radio').forEach((input) => expect(input).not.toBeChecked());
@@ -78,9 +78,9 @@ describe('Взаимодействие с формой отзыва', () => {
   });
 
   it('Блокирует поля и повторную отправку до завершения запроса', async () => {
-    const pending = pendingResponse();
-    environment.adapter.onPost(`/comments/${offer.id}`).reply(() => pending.response);
-    renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    const pending = createPendingResponse();
+    environment.adapter.onPost(`/comments/${OFFER.id}`).reply(() => pending.response);
+    renderWithApi(<OfferReviewForm offerId={OFFER.id} />, environment);
     await fillForm();
     const button = screen.getByRole('button', { name: 'Submit' });
     await userEvent.click(button);
@@ -90,22 +90,22 @@ describe('Взаимодействие с формой отзыва', () => {
     await userEvent.click(button);
     expect(environment.adapter.history.post).toHaveLength(1);
     await act(async () => {
-      pending.resolve([200, { ...review, id: 'new-review' }]);
+      pending.resolve([200, { ...REVIEW, id: 'new-review' }]);
       await pending.response;
     });
     expect(screen.getByLabelText('Your review')).toBeEnabled();
   });
 
   it('Сохраняет отзыв и оценку при ошибке и позволяет повторить отправку', async () => {
-    environment.adapter.onPost(`/comments/${offer.id}`).replyOnce(400, { message: 'Отзыв не принят' });
-    environment.adapter.onPost(`/comments/${offer.id}`).reply(200, { ...review, id: 'new-review' });
-    const { container } = renderWithApi(<OfferReviewForm offerId={offer.id} />, environment);
+    environment.adapter.onPost(`/comments/${OFFER.id}`).replyOnce(400, { message: 'Отзыв не принят' });
+    environment.adapter.onPost(`/comments/${OFFER.id}`).reply(200, { ...REVIEW, id: 'new-review' });
+    const { container } = renderWithApi(<OfferReviewForm offerId={OFFER.id} />, environment);
     await fillForm();
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Отзыв не принят');
-    expect(screen.getByLabelText('Your review')).toHaveValue(`  ${review.comment}  `);
+    expect(screen.getByLabelText('Your review')).toHaveValue(`  ${REVIEW.comment}  `);
     expect(container.querySelector('[id="5-stars"]')).toBeChecked();
-    expect(environment.store.getState().offer.data?.reviews).toEqual([review]);
+    expect(environment.store.getState().offer.data?.reviews).toEqual([REVIEW]);
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Your review')).toHaveValue('');

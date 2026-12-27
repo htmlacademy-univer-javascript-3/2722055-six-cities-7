@@ -1,0 +1,1 @@
+export { offerReducer } from './reducer';

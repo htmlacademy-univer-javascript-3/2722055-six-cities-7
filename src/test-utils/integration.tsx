@@ -27,7 +27,7 @@ export function renderWithApi(component: ReactElement, environment: ReturnType<t
   );
 }
 
-export function pendingResponse() {
+export function createPendingResponse() {
   let resolve!: (response: [number, unknown]) => void;
   const response = new Promise<[number, unknown]>((complete) => {
     resolve = complete;
